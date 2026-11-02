@@ -3,17 +3,19 @@ name: operator-config
 description: >-
   Operator app configuration discovery, init, and secret resolution for Go CLIs
   and daemons: XDG user config.yaml, go tool task init / make init / binary init,
-  ${VAR} expand, zalando/go-keyring (Keychain / Credential Manager / Secret Service).
-  Use when adding config.yaml, UserConfig paths, CORTEX_CONFIG/POLYPUS_CONFIG-style
-  overrides, init targets, env placeholders, keyring-backed secrets, or .env.example.
-  Triggers: config discovery, XDG_CONFIG_HOME, ~/.config, make init, keyring secrets, no-secrets.
+  ${VAR} expand, zalando/go-keyring (Keychain / Credential Manager / Secret Service),
+  and host secret set CLI (positional ENV, hidden prompt). Use when adding
+  config.yaml, UserConfig paths, CORTEX_CONFIG/POLYPUS_CONFIG-style overrides,
+  init targets, env placeholders, keyring-backed secrets, secret set, or
+  .env.example. Triggers: config discovery, XDG_CONFIG_HOME, ~/.config, make init,
+  keyring secrets, secret set, no-secrets.
 ---
 
 # Operator config (discovery + secrets)
 
 **Moral:** Live config belongs under the user config dir. Secrets never sit as literals in YAML; they resolve from the environment or the OS keyring (go-keyring) after discovery.
 
-Load when authoring or changing operator config loading, `config.yaml` / `config.yaml.example`, `make init` / `<bin> init`, secret fields, or go-keyring storage for runtime credentials.
+Load when authoring or changing operator config loading, `config.yaml` / `config.yaml.example`, `make init` / `<bin> init`, secret fields, go-keyring storage, or a host `secret set` CLI.
 
 **Related:** shared Make verb `init` (golang-quality shared Make verbs when present); license signing Keychain stays in `setup-go-binary-license` (signing key, not app passwords).
 
@@ -25,6 +27,7 @@ Load when authoring or changing operator config loading, `config.yaml` / `config
 - Wiring passwords, API keys, tokens, or master keys into config
 - Storing or loading runtime secrets from the OS credential store (go-keyring)
 - Writing `.env.example` or no-secrets review findings
+- Adding or changing `<bin> secret set` (keyring write CLI)
 
 ## Core constraints
 
@@ -107,6 +110,24 @@ Signing private keys for license issuance remain under `setup-go-binary-license`
 - Enforcement: Read secret resolve helper; order env → keyring → optional SOPS → error; tests use in-memory Keyring and injectable SecretFile
 - Violation: STOP, implement ordered resolve or adopt operatorconfig, re-verify
 
+**CONSTRAINT:** Host CLIs that write operatorconfig keyring secrets MUST expose `<bin> secret set <ENV>`. MUST default to a hidden TTY prompt for the value. MUST accept `--stdin` for scripts. MAY accept insecure `--password` / `-p` with a warning on stderr. MUST NOT require `--env` or `--value`. MUST NOT make a command-line value the only way to pass the secret. Canonical library wording: `github.com/behaviorengineering/operatorconfig` `ai-copilots/skills/operatorconfig/SKILL.md`.
+
+- Enforcement: Read host `secret set` Use/Args/flags; run `<bin> secret set --help`; grep `MarkFlagRequired("env")` and `MarkFlagRequired("value")`
+- Violation: STOP, match this contract (positional ENV, hidden prompt, `--stdin`), re-verify
+
+CORRECT:
+```text
+<bin> secret set REDIS_PASSWORD
+# hidden prompt on a TTY
+printf %s "$REDIS_PASSWORD" | <bin> secret set --stdin REDIS_PASSWORD
+```
+
+PROHIBITED:
+```text
+<bin> secret set --env REDIS_PASSWORD --value 's3cr3t'
+# required flags; password on the command line as the happy path
+```
+
 CORRECT:
 ```yaml
 secrets:
@@ -142,7 +163,8 @@ loadFromKeyringOrPanic("redis")
 3. **Init:** embed or ship an example template; wire `make init` / `<bin> init` (create-if-missing, `0600`, refresh example).
 4. **Secrets:** YAML placeholders (`${VAR}`) plus a `secrets:` list of env names; generic expand; fail-closed; document env names in `.env.example`.
 5. **Keyring (optional runtime):** go-keyring store/load by service+account for **declared** names only; env wins; inject `Options.Keyring` / `NewMemKeyring` in tests.
-6. **Serve path:** `make serve` loads discovered config (not a one-off cwd file) unless override is set.
+6. **Secret set CLI:** `<bin> secret set <ENV>` with a hidden prompt; `--stdin` for scripts; MUST NOT require `--env` / `--value`.
+7. **Serve path:** `make serve` loads discovered config (not a one-off cwd file) unless override is set.
 
 ## Pre-completion checklist
 
@@ -174,3 +196,7 @@ loadFromKeyringOrPanic("redis")
       Method: Read YAML schema + resolve; test with empty secrets and a boom Keyring
       Pass: No Get when list empty; Get only for listed names
       Fail: Hardcoded always-query list → STOP, bind from config
+- [ ] **Secret set CLI:** Positional `<ENV>`; hidden prompt default; `--stdin` present; `--env` / `--value` not required
+      Method: Help text plus grep for `MarkFlagRequired("env")` / `MarkFlagRequired("value")`
+      Pass: `secret set <ENV>` is the operator path; required `--env`/`--value` absent
+      Fail: STOP, match the secret set contract
