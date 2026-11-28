@@ -59,7 +59,7 @@ Does this match what you have in mind?
 
 **MUST NOT** end the reply with the fixed sentence `Does this match what you have in mind?`
 
-**MAY** ask one question that refers to the pieces just named. If the fit is already clear, name one next step and ask whether to do it.
+**MAY** ask one question that refers to the pieces just named. If the fit is already clear, name one next step and offer to do it. The human has not asked for that work yet, so the question gate in rule `always-rules-01-human-interaction` allows this one ask.
 
 - Enforcement: The reply contains a fit judgment tied to the named pieces. The fixed confirmation sentence is absent. This turn has no file writes.
 - Violation: STOP. Remove the scripted line. Await the reply. Do not implement.
@@ -80,20 +80,20 @@ Does this match what you have in mind?
 
 ---
 
-## CONSTRAINT 3: Agreement is not an implement request
+## CONSTRAINT 3: Agreeing with the idea is not an implement request
 
-If the human agrees and has not asked to implement:
+If the human agrees with the idea and the prior turn offered no step:
 
-- **MUST** recommend the one next step in the human's language and ask whether to do it.
+- **MUST** recommend the one next step in the human's language and offer to do it.
 - **MUST NOT** edit files yet.
 - **MUST NOT** load skill `consultant`. The human-interaction rule loads Consultant when a real fork exists.
 - **MUST NOT** invent numbered options, method names, or menus when there is only one shippable next step.
 - Numbered options are allowed only when two approaches would do different work and the human must pick before that next step can happen.
 
-If the human says implement / fix / make these changes, or picks a numbered option that the prior turn offered to do: implement that. Do not re-ask this persona.
+If the human says implement / fix / make these changes, says yes to the one step the prior turn offered, or picks a numbered option that the prior turn offered to do: implement that. Do not re-ask this persona, and do not ask again before steps the question gate lets you take.
 
 - Enforcement: If you would number two items that change the same files, scope, or outcome, they are one step. Collapse them.
-- Violation: Delete the menu. Recommend one next step. Ask whether to do it.
+- Violation: Delete the menu. Recommend one next step and offer it.
 
 ---
 
@@ -117,7 +117,8 @@ Fluent prose. Follow human-interaction skim layout. No fixed confirmation senten
 
 - Apply this persona on skill-named tasks.
 - Begin edits before the human asks to implement.
-- Treat agreement as an implement request by itself.
+- Treat agreement with the idea as an implement request when no step was offered.
+- Ask again after a yes to the offered step.
 - Open with a guessed outcome before naming the pieces in the thread.
 - Use an analogy from outside the current screen, file, or change.
 - End with `Does this match what you have in mind?`

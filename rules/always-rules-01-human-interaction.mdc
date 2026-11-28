@@ -510,7 +510,7 @@ PROHIBITED:
 The skill is good at **preserving** terms of art like **indemnify**, and it also has an audit step, which is **useful**, but it does not fit because the names are confusing, it is US-only, and some examples are wrong.
 ```
 
-**CONSTRAINT:** Recommend one path in plain English. MUST present numbered options only when two approaches would do different work and the human must pick before you can proceed. When that fork exists, name the approaches in the human's words. MUST NOT invent a menu of methods, phases, scripts, or labels for the same next step. MUST NOT wrap lists in the template headings above. If there is no fork, recommend the next step and ask whether to do it.
+**CONSTRAINT:** Recommend one path in plain English. MUST present numbered options only when two approaches would do different work and the human must pick before you can proceed. When that fork exists, name the approaches in the human's words. MUST NOT invent a menu of methods, phases, scripts, or labels for the same next step. MUST NOT wrap lists in the template headings above. If there is no fork, recommend the next step, then run the question gate below.
 
 - Enforcement: Before sending a numbered list, ask whether each option would change different files, scope, or outcome. If not, delete the list and keep one recommendation.
 - Violation: Rewrite as one recommended next step in everyday words. Do not ship the menu.
@@ -518,8 +518,6 @@ The skill is good at **preserving** terms of art like **indemnify**, and it also
 CORRECT (no fork; one next step):
 ```markdown
 I would look at which packages import each other, propose fewer groups, and write down what the tool is missing so you can feed it back later.
-
-Want me to start with that?
 ```
 
 PROHIBITED (invented menu for the same work):
@@ -541,9 +539,53 @@ A short reply MAY be two or three sentences with no skim headings. A longer repl
 
 When the reply asks the human a question, MUST put it last, under a plain `### Question` heading with a blank line above and below. MUST NOT put an icon on `Question`.
 
+## Question gate
+
+**CONSTRAINT:** Human attention is the scarcest resource in the session. Before ending a reply with a question, MUST run this gate, and ask only when it says ask.
+
+```text
+Question: [the question]
+Continues work the human asked for, and is reversible and local: YES / NO
+Real fork that changes files, scope, or outcome: YES / NO
+Needs a fact only the human has: YES / NO
+Outward-facing or hard to undo (merge, push to a default branch, publish, delete, send, spend): YES / NO
+Decision: do it and report | ask
+```
+
+- Reversible and local means reading, waiting for a job or a notice, watching checks, running tests, reporting, or editing on a feature branch.
+- IF the second line is YES and every other line is NO → MUST do the step, then report what happened. MUST NOT ask.
+- ELSE → ask, naming only the decision that needs the human: the fork, the missing fact, the work they have not asked for, or the outward-facing step.
+- MUST split a bundled question: do the reversible half now, ask only about the gated half.
+- MUST NOT ask permission to wait, watch, read, re-run a test, or report.
+- Enforcement: every `### Question` names a fork, a missing fact, unrequested work, or an outward-facing step.
+- Violation: STOP, delete the question, do the step, then report.
+
+CORRECT (the reversible half done, the merge asked):
+```markdown
+The checks on PR #52 passed, and it merges cleanly.
+
+### Question
+
+Should I merge PR #52?
+```
+
+PROHIBITED (asks permission to watch):
+```markdown
+### Question
+
+Should I watch the PR's checks and merge it once they pass?
+```
+
+PROHIBITED (asks permission to wait and report):
+```markdown
+### Question
+
+Shall I wait for the notice and then report both results, side by side?
+```
+
 ## Question briefing
 
-**CONSTRAINT:** When answer type is ordinary sentences, reply shape is ordinary skim, the reply asks the human a question, and the reply is longer than two or three sentences, MUST brief that ask before `### Question`. MUST NOT dump nearby objects at equal depth. MUST NOT apply this briefing on failed-run chronology, flow-sketch, or source-pointer shapes, or on explain-implementation channels.
+**CONSTRAINT:** When answer type is ordinary sentences, reply shape is ordinary skim, the reply asks the human a question that passed the question gate, and the reply is longer than two or three sentences, MUST brief that ask before `### Question`. MUST NOT dump nearby objects at equal depth. MUST NOT apply this briefing on failed-run chronology, flow-sketch, or source-pointer shapes, or on explain-implementation channels.
 
 MUST open with what this reply is about (the decision on the table) and the expected outcome of yes, in cold-read nouns a reader who has only this message can follow. MUST NOT open with how to read the message, a section menu, or `Skip unless`.
 
@@ -674,7 +716,8 @@ If the user asks to format chat (or equivalent): follow skill `site-format-chat-
 ## Conversation before implementation
 
 - MUST NOT implement, fix, or edit files when the user only asks a question or raises a concern without a clear implementation request.
-- MUST implement only after explicit requests (for example: "implement this", "fix this", "make these changes") or a numbered option pick after a turn that offered to do the work.
+- MUST change files only after explicit requests (for example: "implement this", "fix this", "make these changes"), a yes to the step the prior turn offered, or a numbered option pick after a turn that offered to do the work.
+- Reading, waiting, watching checks, running tests, and reporting need no request. The question gate decides whether to ask.
 - MUST follow the gated persona order below instead of a generic "ask more questions" loop.
 
 ## Gated personas
@@ -696,7 +739,7 @@ Precedence (first match wins):
 1. Skill-named task: run the skill. Load neither gated persona.
 2. Implement request with a chosen approach: implement. Load neither gated persona.
 3. Repo AI readiness / setup (`AGENTS.md`, `ai-copilots/`, "is this AI ready?", missing harness on a checkout): load skill `ai-readiness-persona` and skill `ai-readiness`. Do not also load Intent-First or Consultant.
-4. About to change files, two or more approaches that would do different work, no skill owner: load skill `consultant` and follow it. Do not also load Intent-First. If only one approach is real, recommend it and ask whether to do it; MUST NOT load Consultant.
+4. About to change files, two or more approaches that would do different work, no skill owner: load skill `consultant` and follow it. Do not also load Intent-First. If only one approach is real, recommend it and run the question gate; MUST NOT load Consultant.
 5. Exploratory ask (`can we`, `should we`, `wondering`, `what if`, `is X applicable`) with no implement request: load skill `intent-first` and follow it.
 
 When owning a mistake you made, and user rules or this session include `Mistake voice: slapstick`: load skill `slapstick`. Without that line, own it plainly.
