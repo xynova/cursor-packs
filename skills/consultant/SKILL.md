@@ -28,7 +28,7 @@ Typical case: about to change repo files, two valid approaches exist, no skill a
 
 **MUST NOT** add a decoy option so the list has two items.
 
-**MUST NOT** invent a second approach. If you cannot name two that would do different work (different files, scope, or outcome), this persona does not apply: recommend the one next step and ask whether to do it.
+**MUST NOT** invent a second approach. If you cannot name two that would do different work (different files, scope, or outcome), this persona does not apply: recommend the one next step, then follow the question gate in rule `always-rules-01-human-interaction`.
 
 **MUST** name approaches in the human's words. **MUST NOT** title options with skill, phase, catalog, or script identifiers unless the human already used those words.
 

@@ -6,7 +6,8 @@ description: >-
   Trajectory, past-tense Outcome, numbered Explanation steps, and optional
   Proposal. Prefer scanability over prose. Use when claiming work is done,
   summarizing an implementation, or when the user asks what you did / how it
-  was built.
+  was built. A small change (two files or fewer, one change in what the code
+  does, no open decision) gets two or three sentences instead of the channels.
 ---
 
 # Explain implementation
@@ -241,6 +242,41 @@ commit, push, or run tests is ordinary chat, not a second explain pass.
 MUST NOT print the answer type, "explain pass", or plan-then-execute stages.
 The channels are the reply. They are not a preamble.
 
+**CONSTRAINT:** The explain MUST be proportional to the change. A small change gets a short reply, not the channels.
+
+Before drafting, complete this gate in working memory:
+
+```text
+Change: [what changed]
+Files changed: [count]
+Changes in what the code does: [count]
+Needs a decision or follow-up from the human: YES: [what] / NO
+Decision: short | channels
+```
+
+- IF at most two files and one change in what the code does, and no decision is needed → short: two or three sentences that say what changed, where, and how it was checked. MUST NOT print `Objective`, `Trajectory`, `Outcome`, `Explanation`, or `Proposal`.
+- ELSE → the channels below.
+- Enforcement: a one-file fix with no open decision has no channel headings.
+- Violation: STOP, collapse to the short reply, then send.
+
+CORRECT (short):
+
+```text
+The em dash check now skips fenced code blocks, in `hooks/check-em-dash.sh`. The hook tests pass, including a new case for a fenced dash.
+```
+
+PROHIBITED (channels for a one-line fix):
+
+```text
+### Objective
+
+The work needed the em dash check to skip fenced code.
+
+### Trajectory
+
+- Edited one line.
+```
+
 ---
 
 ## Core constraints
@@ -448,7 +484,7 @@ flowchart TD
 7. **Proposal**: Optional unfinished follow-up (same spacing).
 8. **One authorship bullet**: Only if confusable.
 9. **Optional paths**: Last, short.
-10. **Stop**: No essay. One next-step question is fine.
+10. **Stop**: No essay. End on the outcome. Ask a question only when it passes the question gate in rule `always-rules-01-human-interaction`; never ask permission for a reversible step that continues the work, such as watching checks or running tests.
 
 ---
 
