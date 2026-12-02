@@ -43,11 +43,12 @@ Portable Go libraries and providers that do not submodule cursor-packs still use
 | pre-commit | go-format | Formats staged `*.go` with gofumpt or gofmt |
 | pre-push | pins-are-latest-release | Legacy: packs submodule must be exact latest `v*` tag. Skipped when `.cursor/packs/plugin-mode` or pack skills are not symlinked from `packs/shared`. |
 
-## Worktrees (parallel agents)
+## Worktrees (default for file-changing jobs)
 
 1. In the parent clone, sync submodules (`sync-submodules-after-merge` skill) before `git worktree add`.
-2. Prefer sibling directories: `git worktree add ../<repo>--<slug> -b feat/<slug> <start>`.
+2. Prefer sibling directories: `git worktree add ../<repo>--<slug> -b feat/<slug> origin/<default>`.
 3. In the new worktree: `git submodule update --init --recursive`, then `make hooks-install`, then ai-copilots BOOTSTRAP wire.
+4. Parallel agents: one sibling worktree per agent. MUST NOT `checkout -b` in a shared dirty primary clone.
 
 ## Escape hatch (humans only)
 

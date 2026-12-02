@@ -3,12 +3,13 @@ alwaysApply: true
 description: >-
   Universal model behavior on every turn: English identifiers, US spelling,
   no em dash, tmp/ for upstream clones, never delete code without review and
-  user confirmation, feature branch before edits on default git branches, and
-  open-PR continue-or-merge gate. Applies to chat, files, docs, and tmp.
+  user confirmation,   feature branch before edits on default git branches, sibling worktree as
+  the default for file-changing jobs, and open-PR continue-or-merge gate.
+  Applies to chat, files, docs, and tmp.
   Triggers: English, US spelling, em dash, identifiers, tmp clone, model
   behavior, delete, git clean, rm, untracked, main, master, develop, trunk,
-  feature branch, git branch, open PR, continue PR, sibling PR, capability
-  build-up.
+  feature branch, git branch, worktree, sibling worktree, primary clone,
+  open PR, continue PR, sibling PR, capability build-up.
 ---
 
 # Model behavior
@@ -65,7 +66,7 @@ User: cleanup
 
 ## Git branch before file changes
 
-**CONSTRAINT:** Before creating work that changes files in a git repository, MUST check the current branch. If HEAD is a default branch, MUST create and switch to a short descriptive feature branch first. MUST NOT edit project files while on a default branch.
+**CONSTRAINT:** Before creating work that changes files in a git repository, MUST check the current branch. MUST NOT edit project files while on a default branch.
 
 - Default branch names: `main`, `master`, `develop`, `trunk`
 - If detached HEAD: leave as-is; create a feature branch only when HEAD names a default branch
@@ -73,36 +74,50 @@ User: cleanup
 - Branch rename is optional; the open PR tip matters more than the branch label
 
 Enforcement: run `git rev-parse --abbrev-ref HEAD` (or equivalent) before the first file edit in a turn that will change files
-Violation: STOP, create/switch to a feature branch, then continue
+Violation: STOP, move the job into a sibling worktree on a feature branch, then continue
+
+**CONSTRAINT:** File-changing jobs MUST run in a sibling git worktree (one directory per job). MUST NOT start that job with `git checkout -b` in the primary clone. Parallel agents MUST use one sibling worktree per agent, not competing checkouts in one dirty tree. Full convention: `install-repo-hooks` skill and `lefthook/README.md` in cursor-packs.
+
+Before the first file edit, complete this gate:
+
+```text
+Candidate: [repo toplevel]
+Already on a non-default branch for this job: YES / NO
+Primary clone on a default branch, or this tree holds unrelated dirt: YES / NO
+Decision: stay | git worktree add sibling
+```
+
+- Sibling path: `../<repo>--<slug>` (not `.worktrees/` inside the repo by default)
+- New tree: after parent submodule sync (`sync-submodules-after-merge`), `git worktree add ../<repo>--<slug> -b feat/<slug> origin/<default>`
+- Then in the new tree: submodule update recursive, hooks-install, BOOTSTRAP wire
+
+Enforcement: before the first file edit, the working tree is a sibling worktree for this job, or this turn already ran `git worktree add`
+Violation: STOP, sync parent submodules, add the sibling worktree, run hooks-install and BOOTSTRAP wire, then continue
 
 CORRECT:
 ```text
-HEAD is main; task will edit files
-→ git checkout -b feat/add-branch-guard
-→ then edit files
+HEAD is main in the primary clone; task will edit files
+→ git worktree add ../site--timeout-guard -b feat/timeout-guard origin/main
+→ edit in ../site--timeout-guard
 ```
 
 PROHIBITED:
 ```text
-HEAD is main, master, develop, or trunk
-→ edit files on that branch
+HEAD is main in the primary clone
+→ git checkout -b feat/timeout-guard
+→ edit files in that same directory
 ```
 
 **CONSTRAINT:** Default branches (`main`, `master`, `develop`, `trunk`) are update-from-origin only: `fetch`, fast-forward, or `pull`. MUST NOT commit, amend, or push while HEAD is a default branch name.
 
 - Enforcement: `git rev-parse --abbrev-ref HEAD` before commit or push; Lefthook pre-commit when hooks are installed
-- Violation: STOP, create or switch to a feature branch (or sibling worktree), then continue
+- Violation: STOP, create or switch to a feature branch in a sibling worktree, then continue
 
 PROHIBITED:
 ```text
 Commit on main, then sit ahead of origin/main with local-only work
 → push blocked by forge; hooks should refuse the commit
 ```
-
-**CONSTRAINT:** Parallel agents MUST use sibling git worktrees (one directory per agent), not competing `checkout -b` in one dirty tree. Full convention: `install-repo-hooks` skill and `lefthook/README.md` in cursor-packs.
-
-- Enforcement: before `git worktree add`, sync submodules per `sync-submodules-after-merge`
-- Violation: STOP, sync parent submodules, add worktree, run hooks-install and BOOTSTRAP wire in the new tree
 
 **CONSTRAINT:** Before `git commit`, MUST verify clone setup (Lefthook installed, ai-copilots wire OK) by loading skill `install-repo-hooks` or confirming the same checklist already passed in this clone or worktree.
 

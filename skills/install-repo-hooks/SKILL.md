@@ -4,7 +4,7 @@ description: >-
   Verify and install fleet Lefthook git hooks, ai-copilots BOOTSTRAP wire, and
   worktree setup (submodules, hooks-install). Use before the first git commit
   in a clone or worktree, when hooks-install is missing, or when setting up a
-  new parallel-agent worktree.
+  new sibling worktree for a file-changing job.
 ---
 
 # Install repo hooks
@@ -21,7 +21,7 @@ Operate-time **wire-if-missing** (before reading skills in a workspace without I
 
 - Before the first `git commit` in a clone or new worktree
 - User asks to install hooks, `hooks-install`, or wire ai-copilots
-- After `git worktree add` (submodules + hooks + wire in the new tree)
+- After `git worktree add` for a file-changing job (submodules + hooks + wire in the new tree)
 - always-rules points here when setup is not verified
 
 ---
