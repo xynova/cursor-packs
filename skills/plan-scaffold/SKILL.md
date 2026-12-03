@@ -62,6 +62,26 @@ CORRECT:
 
 PROHIBITED: Sketch lives only in the chat; the plan file jumps to implementation phases.
 
+**CONSTRAINT:** After Pass 1 Sketch and before `CreatePlan` or a final plan file, MUST run the decision-visual gate below for each candidate figure. MUST put a mermaid or fenced `text` figure in the plan artifact when the gate says include. MUST caption mock numbers as illustrative, not observed. MUST NOT add a figure that the gate says omit. MUST NOT leave an included figure only in chat.
+
+```text
+Candidate: [figure]
+Human must choose among shapes, layouts, time series, empty vs filled widgets, or other visuals: YES / NO
+Figure would change that choice: YES / NO
+Decision: include in plan artifact | omit
+```
+
+- Enforcement: `plan-auditor` reads the plan file. If Sketch, Open forks, or a stage Goal names a visual choice and the file has no mermaid fence and no fenced `text` figure for that choice, FAIL. If a figure has numeric series and no "illustrative" or "not observed" caption, FAIL.
+- Violation: STOP. Add or caption the figure in the plan artifact. Do not write product code.
+
+CORRECT: a `## What they would look like` section in the plan file, captioned "Illustrative shape, not observed data.", with a mermaid `xychart-beta` or a fenced `text` layout in that same file.
+
+PROHIBITED: "See the chart in the previous message" with no figure in the plan artifact.
+
+PROHIBITED: a decorative system-context mermaid when the gate says omit (the figure does not change a yes, no, or which-approach pick).
+
+WARN only (not FAIL): a rename, config-key, or other non-shape plan with no figure when the gate says omit for every candidate.
+
 **CONSTRAINT:** On a real fork (two approaches that change different paths or different git repos), MUST call `AskQuestion`, stop, and MUST NOT fill slots or call `CreatePlan`. After the user picks, set `Open forks: none` and the chosen approach in Sketch.
 
 - Enforcement: Two path sets or two owning repos named in the alternatives.
