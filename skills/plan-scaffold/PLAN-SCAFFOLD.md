@@ -57,7 +57,7 @@ If N/A: reason quoting NO evidence
 
 ### Coherence (Pass 3)
 
-Before marking the plan done: every Sketch bullet has an owning stage or FILL slot; every stage Goal is entailed by Sketch or a FILL slot; no "as discussed"; risks under `## Coherence` have a stage, Out of scope, or `accept:`.
+Before marking the plan done: every Sketch bullet has an owning stage or FILL slot; every stage Goal is entailed by Sketch or a FILL slot; no "as discussed"; risks under `## Coherence` have a stage, Out of scope, or `accept:`; decision-visual gate from SKILL.md ran for each candidate figure (include in artifact with illustrative caption, or omit).
 
 ---
 
@@ -478,6 +478,7 @@ PROHIBITED:
 - [ ] Reference implementation is cited with file:lines (S2 when FILL)
 - [ ] Data flow diagram traces CLI → DB with actual method names (S12 when FILL)
 - [ ] Coherence: no stage Goal invents a capability absent from Sketch and FILL slots
+- [ ] Decision visuals: when the gate says include, figures live in the plan file (mermaid or fenced `text`); mock numeric series are captioned illustrative or not observed
 
 ### The Glue (Critical)
 - [ ] **Registry population**: If using registry, there's an explicit "register in container" task in Phase D

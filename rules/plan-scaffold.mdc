@@ -20,5 +20,7 @@ alwaysApply: true
 - MUST NOT wait for a second prompt before the scaffold and coherence passes.
 - MUST NOT call `CreatePlan` until sketch, slots, and coherence are clean, and MUST NOT call it again on CONTINUE.
 
+Skill `plan-scaffold` owns the decision-visual gate (figures in the plan artifact when they change a human pick).
+
 Enforcement: quote the user sentence in the load gate; Decision is LOAD, CONTINUE, or SKIP.
 Violation: STOP. If a sketch was presented as the finished plan, continue at scaffold slots on that same artifact.

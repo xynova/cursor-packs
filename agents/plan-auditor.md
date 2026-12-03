@@ -85,8 +85,12 @@ FAIL the plan (not just a stage) when:
 - S10 Multi-repo is FILL and library commit and host pin appear in the same stage.
 - A bullet under `## Coherence` has no owning stage, Out of scope line, or `accept:` line (FAIL orphan).
 - The plan says "as discussed", "the rest of the plan", or "the conversation".
+- Sketch, Open forks, or a stage Goal names a visual choice (layout, time series, empty vs filled widgets, comparable shapes) and the plan file has no mermaid fence and no fenced `text` figure that addresses that choice (FAIL missing decision visual).
+- A plan figure shows numeric series (chart points, bar counts, axis values) and lacks a caption or adjacent line with "illustrative" or "not observed" (FAIL unlabeled mock data).
 
 WARN only (not FAIL): a `## Coherence` line that begins with `accept:` and names the residual risk explicitly.
+
+WARN only (not FAIL): a plan with no figures when Sketch and stages describe only renames, config keys, or other work where the decision-visual gate would omit every candidate.
 
 ## Glue and boundaries
 
