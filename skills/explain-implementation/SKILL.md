@@ -484,7 +484,12 @@ flowchart TD
 7. **Proposal**: Optional unfinished follow-up (same spacing).
 8. **One authorship bullet**: Only if confusable.
 9. **Optional paths**: Last, short.
-10. **Stop**: No essay. End on the outcome. Ask a question only when it passes the question gate in rule `always-rules-01-human-interaction`; never ask permission for a reversible step that continues the work, such as watching checks or running tests.
+10. **Worktree brief write**: IF this turn changed project files, MUST Read skill
+    `worktree-brief` and complete the write gate after the explain draft is ready.
+    Write `$(git rev-parse --git-dir)/worktree-brief.md` before sending the
+    user-facing reply. Applies to the short two-to-three sentence explain path too.
+    MUST NOT paste the brief intent into explain channels.
+11. **Stop**: No essay. End on the outcome. Ask a question only when it passes the question gate in rule `always-rules-01-human-interaction`; never ask permission for a reversible step that continues the work, such as watching checks or running tests.
 
 ---
 
@@ -546,3 +551,7 @@ flowchart TD
       Method: Read the outcome verb
       Pass: Past-tense landed result; not present “is different now” or unfinished follow-up
       Fail: STOP, rewrite `Outcome` in past tense or move unfinished work to `Proposal`
+- [ ] **Worktree brief:** Implement or fix turn ran `worktree-brief` write when HEAD is not default
+      Method: Write gate; file at `$(git rev-parse --git-dir)/worktree-brief.md` or reported write failure after explain
+      Pass: Intent from Objective plus Outcome (or short explain), not Trajectory paste
+      Fail: STOP, write or report failure before send

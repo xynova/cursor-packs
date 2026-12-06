@@ -9,7 +9,8 @@ description: >-
   Triggers: English, US spelling, em dash, identifiers, tmp clone, model
   behavior, delete, git clean, rm, untracked, main, master, develop, trunk,
   feature branch, git branch, worktree, sibling worktree, primary clone,
-  open PR, continue PR, sibling PR, capability build-up.
+  open PR, continue PR, sibling PR, capability build-up, worktree brief,
+  branch summary.
 ---
 
 # Model behavior
@@ -123,6 +124,11 @@ Commit on main, then sit ahead of origin/main with local-only work
 
 - Enforcement: run checklist once per clone or worktree before the first commit
 - Violation: STOP, run hooks-install (`task hooks-install`, `go tool task hooks-install`, or `make hooks-install` per `install-repo-hooks`) and BOOTSTRAP wire, then commit
+
+**CONSTRAINT:** After a successful `git commit` on a non-default branch, MUST load skill `worktree-brief` and run the stamp gate. Procedure: `skills/worktree-brief/SKILL.md`. MUST stamp metadata only on a later commit-only turn (MUST NOT rerun explain channels for the brief).
+
+- Enforcement: confirm commit exit success and `git rev-parse --abbrev-ref HEAD` is not a default branch name
+- Violation: STOP, stamp `head` and `commit_subject` in the git-dir brief before reporting commit success as done
 
 **CONSTRAINT:** When HEAD is already a non-default branch, MUST stay on that branch for continuing related work. MUST NOT create a sibling `feat/`/`fix/` branch only because the task title changed. MUST NOT `checkout -b` or switch branches unless the user asked to split work or start fresh after merge.
 

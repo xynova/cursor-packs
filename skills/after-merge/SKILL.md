@@ -13,7 +13,8 @@ Load only when the user asks to merge, confirms a merge landed, or wants
 post-merge cleanup. Not an always-on rule.
 
 **Related:** `sync-submodules-after-merge`, `resolve-pr-merge-conflicts`,
-`manage-go-releases`, `install-repo-hooks` (sibling path convention).
+`manage-go-releases`, `install-repo-hooks` (sibling path convention),
+`worktree-brief` (cold-read intent on inventory and KEEP rows).
 
 This skill does **not** resolve open PR conflicts; it verifies a completed
 merge and cleans local state.
@@ -77,6 +78,15 @@ chat turn.
 - Enforcement: teardown list equals `git worktree list` plus local feat
   branches; each row has a completed gate below
 - Violation: STOP, list the skipped path, run its gate
+
+**CONSTRAINT:** After `git worktree list`, MUST Read each checkout's
+`$(git -C <path> rev-parse --git-dir)/worktree-brief.md` for report context.
+
+- MUST: use skill `worktree-brief` query read rules; quote intent body or
+  `missing brief; last commit: …` from `git -C <path> log -1 --oneline`
+- MUST NOT: invent intent; MUST NOT use brief presence as REMOVE or KEEP evidence
+- Enforcement: KEEP report lines include quoted intent or missing-brief fallback
+- Violation: STOP, Read missed paths before REMOVE or KEEP report
 
 CORRECT:
 ```text
@@ -225,7 +235,8 @@ this order:
 4. REMOVE worktrees, then delete those local branches
 5. Load `sync-submodules-after-merge` and run recursive
    `git submodule update --init` in the primary clone
-6. Report KEEP trees (dirty, open PR, long-lived) and do not delete them
+6. Report KEEP trees (dirty, open PR, long-lived) and do not delete them; for
+   each KEEP row quote the worktree brief intent or the missing-brief fallback
 
 - Violation: STOP before destructive steps if verify-clean failed
 - Enforcement: checklist below
