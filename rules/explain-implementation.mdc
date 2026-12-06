@@ -31,6 +31,11 @@ alwaysApply: true
 - Enforcement: Confirm blank lines after each channel heading and between channels.
 - Violation: STOP, Read the skill, move future work to `Proposal`, rewrite the reply, then send.
 
+**CONSTRAINT:** After the explain pass, IF this turn changed project files, MUST load skill `worktree-brief` and run the write gate before sending the reply. Full procedure: `skills/worktree-brief/SKILL.md`.
+
+- Enforcement: explain-implementation Agent procedure step 10; pre-completion checklist item
+- Violation: STOP, write the git-dir brief or report write failure after the explain
+
 CORRECT:
 
 ```text

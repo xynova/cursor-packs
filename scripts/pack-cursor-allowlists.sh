@@ -22,6 +22,7 @@ SKILLS=(
   sync-submodules-after-merge
   install-repo-hooks
   after-merge
+  worktree-brief
   edit-cursor-packs
   agent-smith
   author-ai-copilots
