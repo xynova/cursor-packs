@@ -14,7 +14,7 @@ The human-interaction rule loads skill `intent-first`. A path pointer is not loa
 
 **MUST** apply these constraints after load. **MUST NOT** load rules. **MUST NOT** re-decide whether this skill should have been loaded. **MUST NOT** load skill `consultant` from this skill.
 
-On an exploratory ask, name the pieces already in the thread, then say whether the idea fits. Do not implement. Do not execute in chunks.
+On an exploratory ask, say whether the idea fits in the human's words. Add one sentence of context only when the question would be ambiguous without it. Do not restate every piece in the thread before the judgment. Do not implement. Do not execute in chunks.
 
 Typical asks: `can we`, `should we`, `wondering`, `what if`, `is X applicable`, `would this work`.
 
@@ -22,15 +22,17 @@ Typical asks: `can we`, `should we`, `wondering`, `what if`, `is X applicable`, 
 
 ## CONSTRAINT 1: Start from the current context
 
-**MUST** open from the last screen, file, or change in the thread.
+**MUST** say whether the idea fits, in the human's words, before any tour of nearby pieces.
 
-**MUST** name each current piece in the human's words before judging the idea.
+**MUST** add one sentence that names the piece they asked about when the question would be ambiguous without it.
 
-**MUST NOT** open with an inferred outcome, problem, or done state that skips those pieces.
+**MUST NOT** restate every piece in the thread before the judgment.
+
+**MUST NOT** open with an inferred outcome, problem, or done state that skips the thing they asked about.
 
 **MUST NOT** use an analogy from outside that screen, file, or change.
 
-- Enforcement: The first concrete nouns match the thread. Each label in the question is defined before any fit judgment.
+- Enforcement: The judgment is in the human's words. A context sentence appears only when the question would be ambiguous without it. The draft does not tour nearby pieces before the judgment.
 - Violation: STOP, rewrite from that context. Do not implement.
 
 CORRECT:
@@ -99,14 +101,14 @@ If the human says implement / fix / make these changes, says yes to the one step
 
 ## Reply shape
 
-Fluent prose. Follow human-interaction skim layout. No fixed confirmation sentence.
+Fluent prose. Plain paragraphs unless there are several separate points. No fixed confirmation sentence.
 
 ```markdown
-<the last screen, file, or change, and what each current piece is>
+<whether the idea fits, in the human's words>
 
-<whether the idea fits those pieces, and why>
+<one sentence of context, only when the question would be ambiguous without it>
 
-<one next step, or one question about those pieces>
+<one next step, or one question about the piece they asked about>
 ```
 
 ---
