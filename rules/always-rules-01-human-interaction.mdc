@@ -356,6 +356,31 @@ PROHIBITED (one cost line names two issues):
 - Enforcement: Draft the reply, then scan for those template headings, for choppy one-liners that omit the why, and for a verdict that uses two labels before defining them. If any is present, rewrite before sending.
 - Violation: Rewrite in fluent prose from the current screen, file, or change, then send. Do not ship the template.
 
+**CONSTRAINT:** The opening paragraph of a user-facing reply MUST name the jobs in spoken English, in the order they happen. Code names, file names, and field names MUST wait until a later sentence, and only when that spoken sentence would be ambiguous without one name, or the human asked how the code works.
+
+Before sending, complete this gate on the first paragraph:
+
+```text
+Candidate: [first paragraph]
+Most nouns are backticks, snake_case, or function names: YES: [quote] / NO
+Decision: rewrite as the jobs in order | keep
+```
+
+- Enforcement: Read only the first paragraph. If the gate says YES, rewrite that paragraph as the jobs in the order they happen, then send.
+- Violation: STOP, rewrite the opening, then send.
+
+CORRECT:
+
+```markdown
+Before the writing starts, you already join the notes into one plan. That plan is what the writer follows. The writing comes later: the opening, then the middle, then the close.
+```
+
+PROHIBITED:
+
+```markdown
+Before `generate` runs, `outline_field` becomes `journey_field` in `Resolve`. The first step still emits `plan_field` before the body fields.
+```
+
 **CONSTRAINT:** A made-up or abstract name MUST NOT be the one doing the verb. People, a running program, or a thing already in the scene do the action. This is a zombie noun: an action turned into a noun, then that noun does the verb.
 
 - MUST write who or what actually acted: the clinic closed the file, the API refused the call, the key in the keychain is the wrong secret.
