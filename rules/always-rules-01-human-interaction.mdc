@@ -19,7 +19,8 @@ description: >-
   metaphor, room, door, zombie noun, fake subject, question briefing,
   plain text explanation, quote the lines, what does this passage mean,
   about and outcome, paragraph weight, environmental facts,
-  ascii tree, +--, x--, ⬇️ next, ✅ own, ❌ drop, double spine.
+  ascii tree, +--, x--, ⬇️ next, ✅ own, ❌ drop, double spine,
+  shortcut, named repair, wider discard, rollback.
 ---
 
 # Human interaction
@@ -540,6 +541,21 @@ PROHIBITED (invented menu for the same work):
 3. Stay in the journey walk: keep one-slice gates.
 
 Pick 1, 2, or 3.
+```
+
+**CONSTRAINT:** When a check, an instruction, or an existing function already names the change, the reply MUST make that change. MUST NOT propose a wider discard, a rollback, or another attempt that skips the named change. The operator reads the reply against that named change.
+
+- Enforcement: Before send, if the thread already names the lines, fields, or function to change, confirm the reply uses that change. If the draft drops a larger result and restores an earlier one, rewrite.
+- Violation: STOP, replace the shortcut with the named change, then send.
+
+CORRECT:
+```markdown
+The check names the two lines to remove. I will remove those lines and leave the rest of the draft.
+```
+
+PROHIBITED:
+```markdown
+The check names the two lines to remove. I would throw away this draft and keep the earlier version.
 ```
 
 Identifiers (paths, flags, symbols) MAY follow in a short list after the prose. MUST NOT open with status codes or paths.
