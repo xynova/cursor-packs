@@ -308,3 +308,21 @@ Detect (Stage 5 / C29):
 - Orchestrator `down` returns while the old PID still LISTEN on the service port.
 
 Related: rule `go-http-shutdown`; golang-quality CONSTRAINT 29; Stage 5 Generation Gates checklist (C29).
+
+---
+
+## 25. Required repair left in optional feedback
+
+A later generate call that must change a sentence, or the walk fails, puts that order in a field the signature calls optional. The generator instruction still says to copy locked prose verbatim. The model keeps the locked sentence and edits something else.
+
+WRONG: hard instruction says "Copy locked_output verbatim. Do not rewrite locked prose." The retry writes "Rewrite the quoted sentence. Do not leave it unchanged." into `previous_feedback`, whose description says the feedback is optional.
+
+RIGHT: the required edit is in the generator instruction, or in the input field that instruction says to obey exactly. The verbatim-copy line allows that quoted text to change. Other locked prose stays.
+
+Detect (Stage 5 / Prompt lock):
+
+- A regenerate or retry assigns the required edit only to `previous_feedback` or another field described as optional.
+- The generator instruction, or a hard constraint, still says to copy that same locked prose verbatim or not to rewrite it.
+- A test asserts the repair string and does not assert the instruction the generator must obey.
+
+Related: skill `dspy-prompt-engineering` (Required repair vs locked prose); Stage 5 Generation Gates checklist (Prompt lock).
