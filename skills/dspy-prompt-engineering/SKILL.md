@@ -3,9 +3,11 @@ name: dspy-prompt-engineering
 description: >-
   Compact dspy-go prompt contract: signature vs instruction vs field descriptions,
   list/map wording for the XML parser, DirectivesCoT directives_ack, generator
-  task-field rationale helpers, and chained evaluator envelope (feedback +
-  directives_ack, not evaluator rationale). Use when writing or revising module
-  prompts, generator/evaluator signatures, or XML examples in *_modules.go.
+  task-field rationale helpers, chained evaluator envelope (feedback +
+  directives_ack, not evaluator rationale), and required repairs that must sit
+  in the instruction the generator obeys. Use when writing or revising module
+  prompts, generator/evaluator signatures, retry feedback, locked output, or
+  XML examples in *_modules.go.
 ---
 
 # DSPy prompt engineering (strop)
@@ -70,7 +72,33 @@ Evaluators MUST use `CreateChainedEvaluatorModule` / `DefaultChainedEvaluatorSig
 
 - Task rules in **instruction**; per-field format in **output descriptions** + XML examples.
 - Do not duplicate output fields in the instruction that the signature already exposes.
-- Phased jobs: emit **this phase only** — load project overlay if phased composition hooks exist.
+- Phased jobs: emit **this phase only**. Load the project overlay if phased composition hooks exist.
+
+---
+
+## Required repair vs locked prose
+
+**CONSTRAINT:** When a later generate call must change text or the walk fails, that required edit MUST be in the generator instruction, or in the input field the instruction says to obey exactly. MUST NOT put that required edit only in `previous_feedback` (or any field whose description says the feedback is optional) while the instruction, or another hard constraint, says to copy locked output verbatim or not to rewrite locked prose.
+
+- Enforcement: On a retry path, quote the instruction line the generator must obey and the field that carries the required edit. If the required edit is only in an optional feedback field, and a hard line still forbids rewriting that locked text, the check fails.
+- Violation: STOP, move the required edit into the instruction or the mandatory field, and narrow the verbatim-copy line so the quoted text may change.
+
+CORRECT:
+
+```text
+Obey pass_instructions exactly.
+When pass_instructions names a quoted sentence, rewrite that sentence.
+Leave other locked prose unchanged.
+```
+
+PROHIBITED:
+
+```text
+Copy locked_output verbatim. Do not rewrite locked prose.
+previous_feedback: Optional feedback from the previous evaluation; may be empty.
+```
+
+The retry sets `previous_feedback` to "Rewrite the quoted sentence. Do not leave it unchanged." The generator keeps the locked sentence.
 
 ---
 
