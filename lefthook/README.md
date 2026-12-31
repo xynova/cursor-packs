@@ -46,9 +46,9 @@ Portable Go libraries and providers that do not submodule cursor-packs still use
 ## Worktrees (default for file-changing jobs)
 
 1. In the parent clone, sync submodules (`sync-submodules-after-merge` skill) before `git worktree add`.
-2. Prefer sibling directories: `git worktree add ../<repo>--<slug> -b feat/<slug> origin/<default>`.
+2. Add it in the repo's own ignored `tmp/`, from the primary clone root: `git worktree add tmp/<slug> -b feat/<slug> origin/<default>`. `.gitignore` must cover `/tmp/`; when it does not, add the line on the new branch. A repo's own worktree command wins.
 3. In the new worktree: `git submodule update --init --recursive`, then `make hooks-install`, then ai-copilots BOOTSTRAP wire.
-4. Parallel agents: one sibling worktree per agent. MUST NOT `checkout -b` in a shared dirty primary clone.
+4. Parallel agents: one worktree per agent. MUST NOT `checkout -b` in a shared dirty primary clone.
 
 ## Escape hatch (humans only)
 

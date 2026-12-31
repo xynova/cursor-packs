@@ -3,3 +3,6 @@ lefthook-local.yml
 .DS_Store
 *.swp
 *~
+
+# Worktrees and scratch
+/tmp/

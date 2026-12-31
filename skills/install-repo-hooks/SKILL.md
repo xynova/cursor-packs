@@ -4,7 +4,7 @@ description: >-
   Verify and install fleet Lefthook git hooks, ai-copilots BOOTSTRAP wire, and
   worktree setup (submodules, hooks-install). Use before the first git commit
   in a clone or worktree, when hooks-install is missing, or when setting up a
-  new sibling worktree for a file-changing job.
+  new worktree for a file-changing job.
 ---
 
 # Install repo hooks
@@ -98,7 +98,7 @@ Standalone mode MUST NOT require a packs submodule; skip this step when `lefthoo
 
 ## Worktree convention (summary)
 
-- Sibling path: `../<repo>--<slug>` (not `.worktrees/` inside the repo by default)
+- Path: `tmp/<slug>` in the primary clone, with `/tmp/` in `.gitignore` (not beside the repo). A repo's own worktree command wins. Full rule: `always-rules-0-ai`
 - Parent: sync submodules first
 - New tree: submodules, hooks-install via `task`, `go tool task`, or `make` per surface, then BOOTSTRAP wire
 

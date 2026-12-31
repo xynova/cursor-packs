@@ -2,7 +2,7 @@
 name: after-merge
 description: >-
   After a merge request lands, verify the merge is clean, then prune local
-  feature branches and sibling worktrees and sync submodules. Use when the
+  feature branches and worktrees and sync submodules. Use when the
   user asks to merge, confirm a merge, clean up after merge, teardown
   worktrees, prune siblings, or remove trees whose work is merged and complete.
 ---
@@ -13,7 +13,7 @@ Load only when the user asks to merge, confirms a merge landed, or wants
 post-merge cleanup. Not an always-on rule.
 
 **Related:** `sync-submodules-after-merge`, `resolve-pr-merge-conflicts`,
-`manage-go-releases`, `install-repo-hooks` (sibling path convention),
+`manage-go-releases`, `install-repo-hooks` (worktree path convention),
 `worktree-brief` (cold-read intent on inventory and KEEP rows).
 
 This skill does **not** resolve open PR conflicts; it verifies a completed
@@ -30,7 +30,7 @@ from after-merge.
 
 - User asks to merge, confirm merge, or clean up after merge
 - User says an MR/PR merged and wants branches or worktrees removed
-- User asks to teardown, prune, or merge all sibling trees after work is complete
+- User asks to teardown, prune, or merge all worktrees after work is complete
 
 ---
 
@@ -65,7 +65,7 @@ MR still open or checks failing
 PROHIBITED:
 ```text
 squash merge on main; feat SHA is not an ancestor
-→ leave the sibling because merge-base said NO
+→ leave the worktree because merge-base said NO
 ```
 
 **CONSTRAINT:** After verify-clean, MUST inventory **every** local worktree and
@@ -74,7 +74,7 @@ chat turn.
 
 - MUST: `git worktree list` from the repo root
 - MUST: `git branch -vv` for local feat branches (including `[origin/feat/…: gone]`)
-- MUST NOT: skip a sibling whose remote branch was already deleted on merge
+- MUST NOT: skip a worktree whose remote branch was already deleted on merge
 - Enforcement: teardown list equals `git worktree list` plus local feat
   branches; each row has a completed gate below
 - Violation: STOP, list the skipped path, run its gate
@@ -90,14 +90,14 @@ chat turn.
 
 CORRECT:
 ```text
-worktree list shows three siblings; two PRs MERGED, one still OPEN
+worktree list shows three worktrees; two PRs MERGED, one still OPEN
 → gate all three; remove only the merged clean trees
 ```
 
 PROHIBITED:
 ```text
 this session merged feat/foo
-→ remove only ../repo--foo; leave ../repo--bar whose PR merged last week
+→ remove only tmp/foo; leave tmp/bar whose PR merged last week
 ```
 
 **CONSTRAINT:** Before acting on a listed worktree, MUST complete this gate in
@@ -124,7 +124,7 @@ Decision: REMOVE | KEEP
 
 CORRECT:
 ```text
-Candidate: ../app--feat-foo feat/foo
+Candidate: tmp/feat-foo feat/foo
 MERGED: YES: gh pr view 12 state MERGED
 Uncommitted: NO
 Long-lived: NO
@@ -133,7 +133,7 @@ Decision: REMOVE
 
 CORRECT:
 ```text
-Candidate: ../app--preview preview
+Candidate: tmp/preview preview
 MERGED: NO
 Uncommitted: NO
 Long-lived: YES: branch name preview
@@ -143,11 +143,11 @@ Decision: KEEP
 PROHIBITED:
 ```text
 cleanup
-→ git worktree remove --force ../app--feat-foo
+→ git worktree remove --force tmp/feat-foo
   (status showed untracked scripts; no list, no wait)
 ```
 
-**CONSTRAINT:** MUST remove the sibling worktree **before** deleting the local
+**CONSTRAINT:** MUST remove the worktree **before** deleting the local
 branch. MUST NOT `git checkout` the feature branch in the primary clone in
 order to delete it.
 
@@ -160,7 +160,7 @@ When Decision is REMOVE:
 3. Then delete the local branch (next constraint)
 4. `git worktree prune`
 
-- MUST NOT: `rm -rf` the sibling
+- MUST NOT: `rm -rf` the worktree
 - MUST NOT: leave the tree after the submodule fatal; that fatal is the
   deinit-then-`--force` path, not a keep
 - Enforcement: `git worktree list` no longer shows a REMOVE path; `git branch`
@@ -169,24 +169,24 @@ When Decision is REMOVE:
 
 CORRECT:
 ```text
-git worktree remove ../app--feat-foo
+git worktree remove tmp/feat-foo
 → fatal: working trees containing submodules cannot be moved or removed
-→ git -C ../app--feat-foo submodule deinit -f --all
-→ git worktree remove --force ../app--feat-foo
+→ git -C tmp/feat-foo submodule deinit -f --all
+→ git worktree remove --force tmp/feat-foo
 → git branch -D feat/foo
 ```
 
 PROHIBITED:
 ```text
 git branch -d feat/foo
-→ fails because feat/foo is checked out in the sibling
+→ fails because feat/foo is checked out in the worktree
 ```
 
 PROHIBITED:
 ```text
-git worktree remove ../app--feat-foo
+git worktree remove tmp/feat-foo
 → submodule fatal
-→ leave the sibling
+→ leave the worktree
 ```
 
 **CONSTRAINT:** After the worktree is gone, MUST complete this gate in working
@@ -247,17 +247,17 @@ Verify MR merged and main ff-clean
 → git fetch --prune
 → git checkout main && git pull --ff-only
 → gate every worktree
-→ deinit + worktree remove --force ../app--feat-foo
+→ deinit + worktree remove --force tmp/feat-foo
 → git branch -D feat/foo
 → sync-submodules-after-merge
-→ report ../app--preview KEEP
+→ report tmp/preview KEEP
 ```
 
 PROHIBITED:
 ```text
 Verify MR merged
 → git branch -d feat/foo
-→ git worktree remove ../app--feat-foo
+→ git worktree remove tmp/feat-foo
 ```
 
 ---
@@ -275,7 +275,7 @@ Verify MR merged
       Pass: no ungated path
       Fail: STOP, gate the missed path
 
-- [ ] **Merged clean siblings removed:** REMOVE trees are gone
+- [ ] **Merged clean worktrees removed:** REMOVE trees are gone
       Method: `git worktree list`; `git worktree prune`
       Pass: those paths absent
       Fail: STOP, finish deinit / `worktree remove --force`

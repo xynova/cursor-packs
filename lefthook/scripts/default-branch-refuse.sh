@@ -13,7 +13,7 @@ fi
 
 case "$branch" in
   main|master|develop|trunk)
-    echo "lefthook: refuse commit on default branch '$branch'. Use a feature branch or sibling worktree."
+    echo "lefthook: refuse commit on default branch '$branch'. Use a feature branch in a worktree under tmp/."
     exit 1
     ;;
 esac
