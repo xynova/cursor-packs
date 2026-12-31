@@ -14,7 +14,7 @@ what that tree is for without chat or a full `git log` replay.
 
 **Related:** `explain-implementation` (write after explain), `always-rules-0-ai`
 (stamp after commit), `after-merge` (read on inventory), `install-repo-hooks`
-(sibling path convention).
+(worktree path convention).
 
 **Out of scope:** Lefthook hooks, git notes, agent-store copies, committing the
 brief, `git add` on the brief path.
@@ -46,7 +46,7 @@ Load the matching procedure below:
 CORRECT:
 
 ```text
-git rev-parse --git-dir → /path/to/repo/.git/worktrees/site--feat-foo
+git rev-parse --git-dir → /path/to/repo/.git/worktrees/feat-foo
 → write .../worktree-brief.md
 ```
 
@@ -201,13 +201,13 @@ quote `git -C <path> log -1 --oneline` only. MUST NOT invent a job story.
 CORRECT:
 
 ```text
-../site--feat-foo [feat/foo] missing brief; last commit: abc1234 Fix timeout
+tmp/feat-foo [feat/foo] missing brief; last commit: abc1234 Fix timeout
 ```
 
 PROHIBITED:
 
 ```text
-../site--feat-foo is probably still working on timeouts
+tmp/feat-foo is probably still working on timeouts
 → no file evidence
 ```
 
