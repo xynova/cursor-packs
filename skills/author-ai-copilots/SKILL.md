@@ -1,15 +1,16 @@
 ---
 name: author-ai-copilots
 description: >-
-  Author and wire library-owned ai-copilots harnesses (AGENTS.md, BOOTSTRAP,
-  skills, agents) for Cursor, GitHub Copilot, Claude Code, and Codex. Use when
-  creating or migrating a library operator pack, standardizing skills as
-  ai-copilots, or linking a Go module dependency's copilots into a host IDE.
+  Author and wire a library's own skills for AI agents (AGENTS.md, .agents/skills,
+  BOOTSTRAP) for Cursor, Codex, Claude Code, and GitHub Copilot. Use when
+  creating a library operator pack, moving an old ai-copilots/ or top-level
+  skills/ folder to .agents/, or linking a Go module dependency's skills into a
+  host project.
 ---
 
-# Author ai-copilots
+# Author a library's agent skills
 
-**Moral:** Libraries that expect AI to operate them ship an in-module `ai-copilots/` tree. Hosts wire discovery via BOOTSTRAP; they do not copy skill bodies. Go imports never expose markdown, so dependency consumers resolve the module Dir then symlink.
+**Moral:** Libraries that expect AI to operate them ship an in-module `.agents/` tree. Cursor and Codex read `.agents/skills` on their own; Claude Code reads one link per skill in `.claude/skills`. Hosts link a dependency's skills via BOOTSTRAP; they do not copy skill bodies. Go imports never expose markdown, so dependency consumers resolve the module Dir then symlink.
 
 **Templates:** [reference.md](reference.md) (layout, `AGENTS.md` stub, portable `BOOTSTRAP.md`).
 
@@ -19,9 +20,9 @@ description: >-
 
 ## When to load
 
-- Creating `ai-copilots/` or `AGENTS.md` for a library or CLI module
-- Migrating top-level `skills/` into `ai-copilots/skills/`
-- Wiring a dependency's copilots into `.cursor/`, `.github/`, `.claude/`, or `.codex/`
+- Creating `.agents/` or `AGENTS.md` for a library or CLI module
+- Moving a top-level `skills/` or an `ai-copilots/` folder into `.agents/`
+- Linking a dependency's skills into a host's `.agents/skills/` and `.claude/skills/`
 - Reviewing whether a Go library that agents must operate ships in-module skills
 
 When the baseline is missing, load [ai-readiness](../ai-readiness/SKILL.md) first.
@@ -30,67 +31,69 @@ When the baseline is missing, load [ai-readiness](../ai-readiness/SKILL.md) firs
 
 ## Layout contract
 
-**CONSTRAINT:** Canonical operator content MUST live under the library module root as `ai-copilots/`.
+**CONSTRAINT:** Canonical operator content MUST live under the library module root as `.agents/`.
 
-- MUST include: `ai-copilots/README.md`, `ai-copilots/BOOTSTRAP.md`, `ai-copilots/skills/<name>/SKILL.md`
-- MAY include: `ai-copilots/review-hooks.yaml` for staged review discovery (see [reference.md](reference.md) § review-hooks)
-- MAY include: `ai-copilots/agents/<name>.md` (subagent manifests), skill shards next to `SKILL.md`
+- MUST include: `.agents/README.md`, `.agents/BOOTSTRAP.md`, `.agents/skills/<name>/SKILL.md`
+- MAY include: `.agents/review-hooks.yaml` for staged review discovery (see [reference.md](reference.md) § review-hooks)
+- MAY include: `.agents/agents/<name>.md` (subagent manifests), skill shards next to `SKILL.md`
 - MUST ship inside the published Go module (not gitignored) so `go get` / module cache / vendor receive the tree
-- MUST NOT use a top-level `skills/` alone as the long-term canonical path; migrate to `ai-copilots/skills/`
+- MUST commit one relative link per skill, `.claude/skills/<name>` → `../../.agents/skills/<name>`, and a `CLAUDE.md` holding `@AGENTS.md`
+- MUST NOT use a top-level `skills/` alone, or the older `ai-copilots/` folder, as the canonical path; move it to `.agents/`
 
-Enforcement: tree exists at module root; `go list -m -f '{{.Dir}}' <module>` contains `ai-copilots/skills/`
-Violation: STOP, create or move into `ai-copilots/`, re-verify
+Enforcement: tree exists at module root; `go list -m -f '{{.Dir}}' <module>` contains `.agents/skills/`
+Violation: STOP, create or move into `.agents/`, re-verify
 
 CORRECT:
 ```text
 <module-root>/
   AGENTS.md
-  ai-copilots/
+  CLAUDE.md                  # holds @AGENTS.md
+  .agents/
     README.md
     BOOTSTRAP.md
     agents/optional-operator.md
     skills/
       my-lib-operator/SKILL.md
+  .claude/skills/my-lib-operator -> ../../.agents/skills/my-lib-operator
 ```
 
 PROHIBITED:
 ```text
 <module-root>/skills/only-here/SKILL.md
-# no ai-copilots/, no BOOTSTRAP, host copies bodies into .cursor/skills/
+# no .agents/, no BOOTSTRAP, host copies bodies into .cursor/skills/
 ```
 
 ---
 
 ## AGENTS.md contract
 
-**CONSTRAINT:** Root `AGENTS.md` MUST be the product-neutral entry that points agents into `ai-copilots/`.
+**CONSTRAINT:** Root `AGENTS.md` MUST be the product-neutral entry that points agents into `.agents/`.
 
 - MUST list load order (index → operator / journey skills)
 - MUST stay portable (no host brand, no private host layout paths)
-- MUST NOT embed full skill bodies; link to `ai-copilots/skills/.../SKILL.md`
+- MUST NOT embed full skill bodies; link to `.agents/skills/.../SKILL.md`
+- MUST include a **Where agents find the skills** section: Cursor and Codex read `.agents/skills`, Claude Code reads the committed links in `.claude/skills`, and a project that depends on this module follows `.agents/BOOTSTRAP.md`.
 - MUST keep two moments distinct:
-  - **Operate:** Read skills under `ai-copilots/skills/` by path (always, even when IDE discovery links are missing).
-  - **Wire:** Execute `ai-copilots/BOOTSTRAP.md` in **wire-only** mode when this workspace lacks discovery links for the current IDE (for example `.cursor/skills/<name>/SKILL.md` or `.github/skills/<name>/SKILL.md`).
-- MUST include a **Wire host discovery** (or equivalent) section that names BOOTSTRAP wire mode and the IDE paths to check.
-- MUST NOT tell agents that BOOTSTRAP runs **only** before the first commit (that moment is `install-repo-hooks` / Lefthook plus wire verification).
-- MUST NOT treat `AGENTS.md` as the `ln` script; BOOTSTRAP owns wire commands.
+  - **Operate:** read skills under `.agents/skills/` by path, even when a link is missing.
+  - **Link:** run `.agents/BOOTSTRAP.md` in a host project when the dependency's skills are not in its `.agents/skills/` or `.claude/skills/`.
+- MUST NOT tell agents that linking happens **only** before the first commit (that moment is `install-repo-hooks`).
+- MUST NOT put the `ln` commands in `AGENTS.md`; BOOTSTRAP owns them.
 
-Enforcement: open `AGENTS.md`; skill links resolve under `ai-copilots/`; wire-if-missing is explicit and not collapsed into a sole "before first commit" BOOTSTRAP item
-Violation: STOP, rewrite pointers and wire section, re-verify
+Enforcement: open `AGENTS.md`; skill links resolve under `.agents/`; the section names all three facts
+Violation: STOP, rewrite pointers and the section, re-verify
 
 CORRECT:
 ```markdown
-## Wire host discovery
-IF `.cursor/skills/<operator>/SKILL.md` (Cursor) or `.github/skills/<operator>/SKILL.md` (Copilot Chat) is missing:
-execute ai-copilots/BOOTSTRAP.md in wire mode, then continue.
-Read skills by path even before wire.
-First commit: make hooks-install plus wire; that does not replace operate-time wire-if-missing.
+## Where agents find the skills
+
+The skills live in `.agents/skills/`, which Cursor and Codex read. `.claude/skills/` holds one link per skill for Claude Code.
+A project that depends on this module links them with `.agents/BOOTSTRAP.md`.
 ```
 
 PROHIBITED:
 ```markdown
 5. Execute BOOTSTRAP before the first commit.
-# only wire instruction; operate-time agents skip symlink
+# no word on where the skills are, so an agent never finds them
 ```
 
 ## Portable CLI modules
@@ -99,14 +102,14 @@ When the library ships a command-line binary (not only a Go API):
 
 - MUST: meet `.cursor/skills/cli-command-surface/SKILL.md` constraints 7–8 (agent operating guide on bare invoke, in-module harness).
 - MUST: bare `<bin>` prints the agent guide; `--help` prints human flag syntax.
-- MUST: operator skill under `ai-copilots/skills/<cli-name>-operator/SKILL.md` documents inspect → dry-run → execute order.
-- MUST NOT: rely on host repos to document the CLI; the module owns `AGENTS.md` and `ai-copilots/`.
+- MUST: operator skill under `.agents/skills/<cli-name>-operator/SKILL.md` documents inspect → dry-run → execute order.
+- MUST NOT: rely on host repos to document the CLI; the module owns `AGENTS.md` and `.agents/`.
 
 ---
 
 ## Authoring checklist
 
-When writing or reviewing skill bodies under `ai-copilots/skills/`:
+When writing or reviewing skill bodies under `.agents/skills/`:
 
 1. Load [agent-smith](../agent-smith/SKILL.md) and apply its skill checklist.
 2. Keep commands runnable from the library repo (or documented consumer CLI).
@@ -116,13 +119,13 @@ When writing or reviewing skill bodies under `ai-copilots/skills/`:
       Method: YAML parse
       Pass: keys present
       Fail: STOP, add keys
-- [ ] **In-module:** `ai-copilots/` is not gitignored and is present in module Dir
-      Method: `go list -m -f '{{.Dir}}' <module>` + `test -d .../ai-copilots`
+- [ ] **In-module:** `.agents/` is not gitignored and is present in module Dir
+      Method: `go list -m -f '{{.Dir}}' <module>` + `test -d .../.agents/skills`
       Pass: directory exists
       Fail: STOP, un-ignore or move tree
-- [ ] **Entry:** `AGENTS.md` points at `ai-copilots/`
+- [ ] **Entry:** `AGENTS.md` points at `.agents/`
       Method: Read links
-      Pass: all skill links under `ai-copilots/`
+      Pass: all skill links under `.agents/`
       Fail: STOP, fix links
 
 ---
@@ -132,31 +135,36 @@ When writing or reviewing skill bodies under `ai-copilots/skills/`:
 **CONSTRAINT:** Before creating host discovery links, MUST resolve the library module root in this order:
 
 1. `go list -m -f '{{.Dir}}' <module-path>` from a module that requires the library (honors `replace`, `go.work`, cache, vendor)
-2. Known nested checkout path only when `go list` is unavailable and the path clearly contains `ai-copilots/`
+2. Known nested checkout path only when `go list` is unavailable and the path clearly contains `.agents/`
 3. Fail closed with a clear message (MUST NOT invent a path)
 
-Enforcement: print resolved Dir; confirm `ai-copilots/BOOTSTRAP.md` exists
+Enforcement: print resolved Dir; confirm `.agents/BOOTSTRAP.md` exists
 Violation: STOP, fix module require/`replace`, re-resolve
 
-**CONSTRAINT:** Host discovery paths MUST prefer symlink (macOS/Linux) or junction (Windows) to the canonical `ai-copilots/` tree. MUST NOT copy skill bodies unless links fail and the user approves copy fallback.
+**CONSTRAINT:** Host discovery paths MUST prefer symlink (macOS/Linux) or junction (Windows) to the canonical `.agents/` tree. MUST NOT copy skill bodies unless links fail and the user approves copy fallback.
 
 **CONSTRAINT:** After a module version bump that changes the cache Dir, MUST re-run BOOTSTRAP wire (old symlinks go stale).
 
-### IDE discovery matrix
+### Where each agent looks
 
-| IDE | Agents | Skills |
-|-----|--------|--------|
-| Cursor | `<workspace-root>/.cursor/agents/*.md` | `.cursor/skills/**/SKILL.md` |
-| GitHub Copilot | `.github/agents/*.agent.md` | `.github/skills/**/SKILL.md` |
-| Claude Code | `.claude/agents/*.md` | `.claude/skills/**/SKILL.md` |
-| Codex | `.codex/agents/*.md` | `.codex/skills/**/SKILL.md` |
+| Agent | Skills | What to do |
+|-------|--------|------------|
+| Cursor | `.agents/skills/**/SKILL.md` | Nothing. Existing `.cursor/skills` links keep working |
+| Codex | `.agents/skills/**/SKILL.md` | Nothing |
+| Claude Code | `.claude/skills/<name>/SKILL.md` | One link per skill |
+| GitHub Copilot | `.github/skills/<name>/SKILL.md` | One link per skill, only when the project uses Copilot |
 
-Ask IDE and OS before wiring when unknown. Full portable procedure: [reference.md](reference.md) § BOOTSTRAP template.
+Subagent manifests have no shared folder: link `.agents/agents/<name>.md` into `.cursor/agents/` or `.claude/agents/` when the library ships one.
+
+No shared folder holds rules. Text that applies to every task goes in `AGENTS.md`, text for one folder in that folder's own `AGENTS.md`, and text for one job in a skill.
+
+Full procedure: [reference.md](reference.md) § BOOTSTRAP template.
 
 CORRECT:
 ```bash
 MOD="$(go list -m -f '{{.Dir}}' github.com/example/lib)"
-ln -snf "$MOD/ai-copilots/skills/lib-operator" .cursor/skills/lib-operator
+ln -sfn "$MOD/.agents/skills/lib-operator" .agents/skills/lib-operator
+ln -sfn "$MOD/.agents/skills/lib-operator" .claude/skills/lib-operator
 ```
 
 PROHIBITED:
@@ -173,13 +181,13 @@ cp -R "$(go env GOMODCACHE)/.../skills/" .cursor/skills/lib-operator
 |------|------------------|------------------------|
 | Nested checkout / submodule | `replace` or path under `providers/` | Resolve Dir (or known path) → BOOTSTRAP symlink |
 | Pure Go dependency | `go get` → module cache / vendor | `go list -m -f '{{.Dir}}'` → BOOTSTRAP symlink |
-| Skills only in cursor-packs | N/A for library-specific ops | Wrong place for a single library's operator pack; move into that library's `ai-copilots/` |
+| Skills only in cursor-packs | N/A for library-specific ops | Wrong place for a single library's operator pack; move into that library's `.agents/` |
 
-Cross-product shared skills (for example generic Go quality) MAY stay in cursor-packs. Library-specific operate/author skills and domain vocabulary MUST live in that library's `ai-copilots/` and reach the host by **link** (BOOTSTRAP), never by adding them to cursor-packs.
+Cross-product shared skills (for example generic Go quality) MAY stay in cursor-packs. Library-specific operate/author skills and domain vocabulary MUST live in that library's `.agents/` and reach the host by **link** (BOOTSTRAP), never by adding them to cursor-packs.
 
-**CONSTRAINT:** MUST NOT create or expand cursor-packs skills/rules/personas for a single library's operator content. Load `edit-cursor-packs` membership gate; if question (2) is yes, write under `ai-copilots/` only.
+**CONSTRAINT:** MUST NOT create or expand cursor-packs skills/rules/personas for a single library's operator content. Load `edit-cursor-packs` membership gate; if question (2) is yes, write under `.agents/` only.
 
-- Enforcement: Proposed path is under `<module>/ai-copilots/` or fails the pack gate
+- Enforcement: Proposed path is under `<module>/.agents/` or fails the pack gate
 - Violation: STOP, move out of cursor-packs, wire via BOOTSTRAP
 
 ---
@@ -189,19 +197,20 @@ Cross-product shared skills (for example generic Go quality) MAY stay in cursor-
 1. Confirm ownership: library repo vs host vs cursor-packs.
 2. Run [ai-readiness](../ai-readiness/SKILL.md) audit first. If the baseline is
    missing, scaffold with that skill (or continue here using the same layout).
-3. Create or migrate `ai-copilots/` using [reference.md](reference.md) layout.
+3. Create or migrate `.agents/` using [reference.md](reference.md) layout.
 4. Write `AGENTS.md` entry + skill bodies (agent-smith).
 5. Add `BOOTSTRAP.md` from the portable template (fill module path and skill names).
-6. Wire host discovery (wire-only mode) when the user asks.
-7. Verify: `ls -la` links resolve; `go list -m` Dir contains `ai-copilots/`;
+6. Commit the `.claude/skills` links and `CLAUDE.md`. Link a dependency's skills into a host when the user asks.
+7. Verify: `ls -la` links resolve; `go list -m` Dir contains `.agents/`;
    ai-readiness checklist passes.
 
 ---
 
 ## Pre-completion verification
 
-- [ ] **Layout:** `ai-copilots/README.md`, `BOOTSTRAP.md`, and at least one `skills/*/SKILL.md` exist
-- [ ] **AGENTS.md:** points into `ai-copilots/` only for skill load order
+- [ ] **Layout:** `.agents/README.md`, `BOOTSTRAP.md`, and at least one `skills/*/SKILL.md` exist
+- [ ] **AGENTS.md:** points into `.agents/` only for skill load order
+- [ ] **Claude Code:** every `.agents/skills/<name>` has a link in `.claude/skills/` that resolves, and `CLAUDE.md` holds `@AGENTS.md`
 - [ ] **Resolve:** documented `go list -m` recipe uses the real module path
 - [ ] **No spill:** pack template and library harness have no single-host private paths
 - [ ] **Agent-smith:** skill bodies pass Agent Smith skill checklist when newly authored

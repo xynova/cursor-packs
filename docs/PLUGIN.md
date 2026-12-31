@@ -34,7 +34,7 @@ Optional: pin marketplace `--git-ref` to a `v*` tag for a single fleet gate (one
 
 ## Consumer cutover (host repo)
 
-Host **ai-copilots** and Go-module BOOTSTRAP links under `.cursor/skills/` are **unchanged**. Only remove pack-owned symlinks into `packs/shared`.
+Host **`.agents/skills`** and Go-module BOOTSTRAP links under `.cursor/skills/` are **unchanged**. Only remove pack-owned symlinks into `packs/shared`.
 
 1. Install plugin `cursor-packs` in Customize
 2. Reload Window; confirm skills/rules in Customize
@@ -66,7 +66,7 @@ User-local plugins do not copy to Cloud Agents. Use a **team marketplace** insta
 
 ## Claude / Copilot / Codex
 
-Cursor plugins are not visible to other IDEs. Those hosts still need files or their own `ai-copilots` BOOTSTRAP links.
+Cursor plugins are not visible to other IDEs. Those hosts still need files in `.agents/skills`, or links there made with the library's BOOTSTRAP.
 
 ## Import fallback
 

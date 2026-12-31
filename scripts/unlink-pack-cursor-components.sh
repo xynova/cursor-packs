@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remove pack-owned symlinks under .cursor/ that point into packs/shared.
-# Does not touch real files (overlays) or symlinks into ai-copilots / module cache.
+# Does not touch real files (overlays) or symlinks into .agents, ai-copilots or the module cache.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

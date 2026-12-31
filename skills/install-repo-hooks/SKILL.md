@@ -1,7 +1,7 @@
 ---
 name: install-repo-hooks
 description: >-
-  Verify and install fleet Lefthook git hooks, ai-copilots BOOTSTRAP wire, and
+  Verify and install fleet Lefthook git hooks, dependency skill links (BOOTSTRAP), and
   worktree setup (submodules, hooks-install). Use before the first git commit
   in a clone or worktree, when hooks-install is missing, or when setting up a
   new worktree for a file-changing job.
@@ -9,7 +9,7 @@ description: >-
 
 # Install repo hooks
 
-One-time (per clone or worktree) setup: Lefthook + ai-copilots wire. Commit-time enforcement lives in cursor-packs `lefthook/`. Pin freshness runs on pre-push.
+One-time (per clone or worktree) setup: Lefthook + dependency skill links. Commit-time enforcement lives in cursor-packs `lefthook/`. Pin freshness runs on pre-push.
 
 Operate-time **wire-if-missing** (before reading skills in a workspace without IDE discovery links) is owned by `AGENTS.md` and [author-ai-copilots](../author-ai-copilots/SKILL.md); it is not a substitute for this skill before the first commit.
 
@@ -20,7 +20,7 @@ Operate-time **wire-if-missing** (before reading skills in a workspace without I
 ## When to load
 
 - Before the first `git commit` in a clone or new worktree
-- User asks to install hooks, `hooks-install`, or wire ai-copilots
+- User asks to install hooks, `hooks-install`, or link a dependency's skills
 - After `git worktree add` for a file-changing job (submodules + hooks + wire in the new tree)
 - always-rules points here when setup is not verified
 
@@ -72,7 +72,7 @@ Standalone mode MUST NOT require a packs submodule; skip this step when `lefthoo
 - Enforcement: pre-commit hook present under `.git/hooks` or Lefthook-managed equivalent
 - Violation: STOP, install binary, run install, verify
 
-**CONSTRAINT:** MUST wire ai-copilots per host `ai-copilots/BOOTSTRAP.md` (wire-only). MUST verify documented `.cursor/skills/<name>/SKILL.md` paths exist.
+**CONSTRAINT:** MUST link dependency skills per host `.agents/BOOTSTRAP.md` (wire-only). MUST verify documented `.cursor/skills/<name>/SKILL.md` paths exist.
 
 - MUST NOT re-author the harness in this skill
 - Full baseline audit: load `ai-readiness`

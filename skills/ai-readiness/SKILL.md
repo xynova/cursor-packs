@@ -1,16 +1,16 @@
 ---
 name: ai-readiness
 description: >-
-  Audit and scaffold the required AGENTS.md plus ai-copilots harness so any
+  Audit and scaffold the required AGENTS.md plus .agents/ harness so any
   agent can operate a repository. Use when setting up a repo, checking AI
-  readiness, missing AGENTS.md or ai-copilots/, wiring BOOTSTRAP, or before
+  readiness, missing AGENTS.md or .agents/, wiring BOOTSTRAP, or before
   claiming a checkout is agent-operable.
 ---
 
 # AI readiness
 
 **Moral:** Every repository agents touch MUST ship a root `AGENTS.md` and an
-in-repo `ai-copilots/` tree. Without that harness, operators invent workflows.
+in-repo `.agents/` tree. Without that harness, operators invent workflows.
 This skill audits and scaffolds the baseline; library-specific recipes stay in
 that repo's skills.
 
@@ -27,7 +27,7 @@ skill `ai-readiness-persona`.
 ## When to load
 
 - Repo setup, new checkout, or "is this AI ready?"
-- Missing `AGENTS.md` or `ai-copilots/`
+- Missing `AGENTS.md` or `.agents/`
 - Before claiming agents can operate a module
 - Before authoring a new library operator skill (audit first, then author)
 
@@ -42,7 +42,7 @@ owns the path (`git rev-parse --show-toplevel`).
 - Violation: STOP, change directory to the owning root, re-resolve
 
 **CONSTRAINT:** MUST NOT put one host's brand, private layout, or product-only
-workflows into another library's `ai-copilots/`. MUST NOT add library-specific
+workflows into another library's `.agents/`. MUST NOT add library-specific
 operator content to cursor-packs.
 
 - Enforcement: review planned paths and skill prose for host spill
@@ -55,12 +55,15 @@ operator content to cursor-packs.
 **CONSTRAINT:** A repository is AI-operable only when all of the following are
 true at its git root:
 
-1. `AGENTS.md` exists and points skill load order into `ai-copilots/`
-2. `ai-copilots/README.md` exists
-3. `ai-copilots/BOOTSTRAP.md` exists
-4. At least one `ai-copilots/skills/*/SKILL.md` exists
+1. `AGENTS.md` exists and points skill load order into `.agents/`
+2. `.agents/README.md` exists
+3. `.agents/BOOTSTRAP.md` exists
+4. At least one `.agents/skills/*/SKILL.md` exists
 5. Harness files contain no committed secrets
-6. BOOTSTRAP documents how to wire IDE discovery (symlink preferred)
+6. BOOTSTRAP documents how a host project links the skills
+7. Each skill has a link in `.claude/skills/`, and `CLAUDE.md` holds `@AGENTS.md`
+
+An older `ai-copilots/` folder fails items 2 to 4 until it is moved to `.agents/`.
 
 - Enforcement: run the audit checklist below
 - Violation: MUST NOT claim the repo is agent-operable; report gaps and scaffold
@@ -70,7 +73,7 @@ CORRECT:
 ```text
 repo/
   AGENTS.md
-  ai-copilots/
+  .agents/
     README.md
     BOOTSTRAP.md
     skills/my-operator/SKILL.md
@@ -79,7 +82,7 @@ repo/
 PROHIBITED:
 ```text
 repo/ with only README.md
-# or AGENTS.md that embeds full skill bodies with no ai-copilots/
+# or AGENTS.md that embeds full skill bodies with no .agents/
 ```
 
 ---
@@ -100,19 +103,19 @@ repo/ with only README.md
    portable stubs from its `reference.md`.
 3. Create a minimal operator skill named for the product-neutral module role
    (for example `dss-eval-operator`), not a host brand.
-4. Write `AGENTS.md` load order that points only into `ai-copilots/`.
+4. Write `AGENTS.md` load order that points only into `.agents/`.
 5. Fill `BOOTSTRAP.md` module path and skill names.
 6. Re-run audit until it passes (wire may still be pending).
 
 ### Wire
 
 1. Confirm audit passes for files on disk.
-2. Execute `ai-copilots/BOOTSTRAP.md` in wire-only mode from the workspace the
+2. Execute `.agents/BOOTSTRAP.md` in wire-only mode from the workspace the
    IDE opens.
 3. Prefer symlink or junction; MUST NOT copy skill bodies unless links fail and
    the user approves copy fallback.
-4. Verify `test -f .cursor/skills/<name>/SKILL.md` (or the IDE path BOOTSTRAP
-   documents).
+4. Verify `test -f .agents/skills/<name>/SKILL.md` and
+   `test -f .claude/skills/<name>/SKILL.md`.
 
 ---
 
@@ -127,7 +130,7 @@ any baseline checklist item fails.
 **CONSTRAINT:** MUST NOT run domain workflows (eval suites, conformance, deploys)
 as a substitute for scaffolding the harness.
 
-- Enforcement: if the ask is readiness or missing AGENTS/ai-copilots, scaffold
+- Enforcement: if the ask is readiness or missing `AGENTS.md` or `.agents/`, scaffold
   or audit first
 - Violation: STOP, return to audit/scaffold
 
@@ -144,7 +147,7 @@ as a substitute for scaffolding the harness.
       Pass: Binary results recorded
       Fail: STOP, finish audit
 - [ ] **No secrets:** New harness files have no passwords, tokens, or DB URLs
-      Method: Scan AGENTS.md and ai-copilots/
+      Method: Scan AGENTS.md and .agents/
       Pass: No secret material
       Fail: STOP, remove secrets; use env docs only
 - [ ] **Author path:** New skill bodies pass agent-smith when authored

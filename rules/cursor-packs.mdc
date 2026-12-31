@@ -40,12 +40,12 @@ Pass (MAY add to the pack) only when: **yes** to (1), and **no** to (2) and (3).
 
 Fail (MUST NOT add to the pack):
 
-- (2) is yes → put it in that module's `ai-copilots/`, then **link** (or copy only as approved fallback) into the host `.cursor/` via that library's BOOTSTRAP. MUST NOT paste it into cursor-packs. Library staged-review manifests (`ai-copilots/review-hooks.yaml`) stay in the library; **review-code-staged** discovers them via host symlinks only.
+- (2) is yes → put it in that module's `.agents/`, then **link** (or copy only as approved fallback) into the host `.cursor/` via that library's BOOTSTRAP. MUST NOT paste it into cursor-packs. Library staged-review manifests (`.agents/review-hooks.yaml`) stay in the library; **review-code-staged** discovers them via host symlinks only.
 - (3) is yes → put it in the **host** overlay (real file under the consumer `.cursor/`), or in that repository's own `AGENTS.md` when it is a fact about the repository.
 - (1) is no → same as (2) or (3); do not "share" it through the pack.
 
 Enforcement: Write the three answers in the PR/commit body (or chat) before the first new pack path; re-read `author-ai-copilots` when (2) is in doubt.
-Violation: STOP, delete or move the draft out of cursor-packs, wire via `ai-copilots` or host overlay instead.
+Violation: STOP, delete or move the draft out of cursor-packs, link it from the library's `.agents/` or host overlay instead.
 
 CORRECT:
 ```text
@@ -56,7 +56,7 @@ Q1 yes (all Go hosts): golang-quality, always-rules, edit-cursor-packs
 CORRECT:
 ```text
 Q2 yes: Typology slice grouping/meaning/catalog vocabulary
-→ providers/typology/ai-copilots/ (+ host symlink); not cursor-packs
+→ providers/typology/.agents/ (+ host symlink); not cursor-packs
 ```
 
 PROHIBITED:

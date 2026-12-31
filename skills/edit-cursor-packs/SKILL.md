@@ -36,10 +36,10 @@ Ask yourself:
 3. Is this one host's brand, private layout, or product-only workflow, or a fact about one organization or repository (scanner project keys, CI job settings)?
 
 - Pass → only when (1) is yes and (2)/(3) are no.
-- If (2) is yes → library `ai-copilots/` + host link (see `author-ai-copilots`). MUST NOT add it to the pack.
+- If (2) is yes → library `.agents/` + host link (see `author-ai-copilots`). MUST NOT add it to the pack.
 - If (3) is yes → consumer overlay under that host's `.cursor/`, or that repository's own `AGENTS.md` for a fact about the repository.
 - Enforcement: Answer the three questions in chat or the PR body before the first new pack path.
-- Violation: STOP, move the content to `ai-copilots` or the host; do not merge pack spill.
+- Violation: STOP, move the content to the library's `.agents/` or the host; do not merge pack spill.
 
 ## Pack-owned edits (MUST)
 
@@ -58,7 +58,7 @@ Ask yourself:
 - Product/pipeline skills and fat invariant rules stay as **real** files under the consumer `.cursor/`.
 - The link script **skips** existing non-symlink paths (protects overlays).
 - MUST NOT replace an overlay with a pack symlink unless the user explicitly asks.
-- Host **ai-copilots** operator symlinks and **Go-module** wired skills are not pack pins. See `author-ai-copilots` reference "Host workspace: three Cursor skill sources" before interpreting `?? .cursor/skills/*` as submodule drift.
+- Host **`.agents/skills`** operator skills and **Go-module** wired skills are not pack pins. See `author-ai-copilots` reference "Host workspace: three Cursor skill sources" before interpreting `?? .cursor/skills/*` as submodule drift.
 
 ## Typical sequence (pack PR)
 
@@ -92,7 +92,7 @@ Load **`sync-submodules-after-merge`** after recording a new gitlink.
 .cursor/packs/shared/scripts/unlink-pack-cursor-components.sh --project .
 ```
 
-Host `ai-copilots` and Go-module skill links stay. See [docs/PLUGIN.md](../../docs/PLUGIN.md).
+Host `.agents/skills` and Go-module skill links stay. See [docs/PLUGIN.md](../../docs/PLUGIN.md).
 
 ## Pre-completion checklist
 

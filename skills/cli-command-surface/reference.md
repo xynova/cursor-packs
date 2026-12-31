@@ -193,7 +193,7 @@ Short boundary sentence (bare invoke does not start serve).
 
 Documentation for agents
   AGENTS.md
-  ai-copilots/README.md
+  .agents/README.md
 
 Read-only
   doctor, version, help

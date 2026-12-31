@@ -12,12 +12,12 @@ Eight stages in **two groups**. MUST present the menu as those groups first, the
 
 ### Library hooks (soft-linked `review-hooks.yaml`)
 
-Libraries MAY ship `ai-copilots/review-hooks.yaml` (see `author-ai-copilots` reference). Hosts MUST NOT copy that YAML into cursor-packs.
+Libraries MAY ship `.agents/review-hooks.yaml` (see `author-ai-copilots` reference). Hosts MUST NOT copy that YAML into cursor-packs.
 
 **CONSTRAINT:** After the review target is known and before the group menu, MUST discover library hooks:
 
-1. For each `.cursor/skills/<name>/` symlink, resolve the module root (`go list -m -f '{{.Dir}}' …` when the link targets a Go module `ai-copilots` tree).
-2. IF `<module>/ai-copilots/review-hooks.yaml` exists, Read it.
+1. For each `.cursor/skills/<name>/` or `.agents/skills/<name>/` symlink, resolve the module root (`go list -m -f '{{.Dir}}' …` when the link targets a Go module's `.agents` or older `ai-copilots` tree).
+2. IF `<module>/.agents/review-hooks.yaml` exists, Read it. ELSE IF the older `<module>/ai-copilots/review-hooks.yaml` exists, Read that.
 3. IF the review target matches `in_scope` (import prefixes, path globs), activate that library's hooks for this run.
 
 When the user picks `mechanical` or `both`, MUST auto-include every activated library `mechanical_stages` entry (prefixed IDs such as `strop-M1`) in the mechanical batch without asking for extra IDs.
@@ -213,7 +213,7 @@ When the review target includes a command-line runner (`cmd/`, daemon `main`, CL
 
 - [ ] Bare invoke (no args) does not Listen/Serve; prints agent operating guide (sections: role, agent guide, lifecycle commands, automation rules) and exits 0, or legacy usage until migrated
 - [ ] Agent guide, root help, and inspect reports are multi-line labeled stdout (constraints 9–10); no wall of text or packed `os= arch= runner=<banner>`
-- [ ] Root `AGENTS.md` and in-module `ai-copilots/` operator skill exist for shipped CLI modules
+- [ ] Root `AGENTS.md` and in-module `.agents/` operator skill exist for shipped CLI modules
 - [ ] State-mutating subcommands support `--dry-run` and headless `--yes` (or equivalent) where interactive confirm exists
 - [ ] Root `version` (or documented equivalent) prints identity without config / license Gate / network
 - [ ] Root help catalog lists start + version + other real root commands
@@ -304,8 +304,8 @@ MUST Read skills/manage-go-releases/reference.md and rule `go-releases`. Plan fi
 - "This `cmd/<app>/main.go` does more than wiring. Should it be thinned to config, observability, and a run call?"
 - "This change adds `internal/<leaf>` at the internal root. Does an existing domain folder own it, or is a new domain parent the right nest?"
 - "Bare `<bin>` starts the service. Should start be an explicit command (`serve` / `run`), and what breaks if we change launchers?"
-- "Bare `<bin>` prints only a one-line usage error. Should it print the agent operating guide and point to `AGENTS.md` / `ai-copilots/`?"
-- "This CLI module has no `ai-copilots/` harness. Should operator docs live in-module for agent discovery?"
+- "Bare `<bin>` prints only a one-line usage error. Should it print the agent operating guide and point to `AGENTS.md` / `.agents/`?"
+- "This CLI module has no `.agents/` harness. Should operator docs live in-module for agent discovery?"
 
 For a full architecture pass, point at project `pipelines-x-review-architecture` (if present) instead of duplicating it.
 

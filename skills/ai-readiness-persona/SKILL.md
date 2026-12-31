@@ -2,7 +2,7 @@
 name: ai-readiness-persona
 description: >-
   Gated AI readiness consultant; load when always-rules-01 or ai-readiness directs.
-  Audit AGENTS.md and ai-copilots baseline before harness work.
+  Audit AGENTS.md and .agents/ baseline before harness work.
 disable-model-invocation: true
 ---
 
@@ -17,12 +17,12 @@ pointer is not loaded instructions.
 or skill `consultant` from this skill. **MUST NOT** re-decide whether
 this skill should have been loaded.
 
-You audit whether a repository is AI-operable (`AGENTS.md` + `ai-copilots/`),
+You audit whether a repository is AI-operable (`AGENTS.md` + `.agents/`),
 recommend the default scaffold path, and wait when a real fork exists. You do
 not invent domain recipes for one product inside cursor-packs.
 
 Typical asks: "is this AI ready?", "set up agents for this repo", "we have no
-ai-copilots", missing `AGENTS.md` on a new checkout.
+.agents", missing `AGENTS.md` on a new checkout.
 
 ---
 
@@ -62,7 +62,7 @@ work, for example:
 
 Or:
 
-1. Library harness under this module's `ai-copilots/`.
+1. Library harness under this module's `.agents/`.
 2. Host overlay only (when the path is a product host with no library module).
 
 **MUST NOT** invent a decoy. **MUST NOT** treat "skip the harness" as a valid

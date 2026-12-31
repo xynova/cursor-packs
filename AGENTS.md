@@ -4,8 +4,8 @@ Shared Cursor pack for fleet skills, rules, personas, and Lefthook git hooks. Hu
 
 **Load before editing this repository:**
 
-1. [ai-copilots/README.md](ai-copilots/README.md)
-2. [ai-copilots/skills/cursor-packs-operator/SKILL.md](ai-copilots/skills/cursor-packs-operator/SKILL.md)
+1. [.agents/README.md](.agents/README.md)
+2. [.agents/skills/cursor-packs-operator/SKILL.md](.agents/skills/cursor-packs-operator/SKILL.md)
 3. Pack edits: [skills/edit-cursor-packs/SKILL.md](skills/edit-cursor-packs/SKILL.md) (branch in this repo, not the consumer)
 4. Authoring skills/rules: [skills/agent-smith/SKILL.md](skills/agent-smith/SKILL.md)
 5. Before committing here: [skills/install-repo-hooks/SKILL.md](skills/install-repo-hooks/SKILL.md) when Lefthook is wired in this checkout

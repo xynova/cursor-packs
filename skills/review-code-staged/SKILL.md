@@ -29,7 +29,7 @@ User asks to "review", "audit", "rate quality", "check code", or "production rea
 1. **Ask for target** — file, package, or directory. Default: changed files in the current work.
 2. **Present the group menu** (from methodology) and wait. MUST offer `mechanical`, `consultant`, and `both` as first-class choices, plus optional stage IDs. MUST NOT start a stage until the user picks a group, IDs, a range, or `all`/`both`. `mechanical` = `1, 2, 3, 4, 5`. `consultant` = `A, B, C`. `both`/`all` = `1`–`5` then `A`–`C`.
 3. **Create** `tmp/review-<slug>-<YYYY-MM-DD>.md` before the first selected stage (`tmp/` is gitignored). If it does not exist, create it.
-4. **Discover library hooks** per methodology (Read linked `ai-copilots/review-hooks.yaml` when in scope).
+4. **Discover library hooks** per methodology (Read linked `.agents/review-hooks.yaml` when in scope).
 5. **Expand aliases**, then run selected stages in order `1`–`5`, then in-scope library `*-M*`, then `A`–`C` (skip unselected).
    - **Mechanical (`1`–`5`):** run the whole selected mechanical batch in one go. After each mechanical stage, write findings and print the per-stage chat summary, then continue immediately to the next mechanical stage. MUST NOT ask "Continue?" and MUST NOT wait between mechanical stages.
    - **Handoff to consultant:** when any of `A`–`C` is still selected after the mechanical batch (or when starting consultant-only), print a short note that consultant dialogue begins, then start the first consultant stage.

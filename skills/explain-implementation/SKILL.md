@@ -437,7 +437,7 @@ PROHIBITED (bare verbs hide fact vs action, so both look like decisions):
 - MUST: draw each loop as a `subgraph` whose interior lists the repeated steps and the retry edge.
 - MUST: place once-only steps outside every loop subgraph.
 - MUST NOT: use a lone box labeled `Loop A` / `Loop B` on a straight line.
-- Library-specific stage names belong in that library's `ai-copilots/`, not in this skill.
+- Library-specific stage names belong in that library's `.agents/`, not in this skill.
 - Enforcement: Every loop node has a subgraph + retry edge; once-only neighbors sit outside.
 - Violation: STOP, redraw, then send.
 
