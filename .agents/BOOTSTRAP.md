@@ -1,4 +1,4 @@
-# BOOTSTRAP — cursor-packs ai-copilots
+# Set up a cursor-packs checkout
 
 **Audience:** Agents working in the cursor-packs git checkout (repo root, not a consumer submodule path).
 

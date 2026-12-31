@@ -23,7 +23,7 @@ description: >-
 |------|------------------|-------------|
 | **Plugin (recommended)** | Install `cursor-packs` from marketplace or `~/.cursor/plugins/local/cursor-packs`; run `unlink-pack-cursor-components.sh` after install | Optional submodule for Lefthook/CI scripts only |
 | **Legacy symlink** | `link-into-project.sh --project .` | Submodule at `.cursor/packs/shared`, `ensure-lefthook-consumer.sh`, wired-gitignore manifest + `sync-wired-cursor-gitignore.sh`, `task` / `go tool task` / `make hooks-install` per host; verify via `install-repo-hooks` |
-| **Both** | Plugin for pack skills; submodule with `--skip-cursor-components` for hooks/scripts | Host `AGENTS.md` + `ai-copilots/BOOTSTRAP.md` (not duplicated in the pack) |
+| **Both** | Plugin for pack skills; submodule with `--skip-cursor-components` for hooks/scripts | Host `AGENTS.md` + `.agents/BOOTSTRAP.md` (not duplicated in the pack) |
 
 Details: [lefthook/README.md](../../lefthook/README.md), [README.md](../../README.md), [docs/PLUGIN.md](../../docs/PLUGIN.md).
 

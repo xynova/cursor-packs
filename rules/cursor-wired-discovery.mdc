@@ -4,6 +4,7 @@ description: >-
   .cursor/wired-gitignore.manifest and .gitignore in sync when adding library
   or Go-module symlinks under .cursor/skills or .cursor/rules.
 globs:
+  - "**/.agents/BOOTSTRAP.md"
   - "**/ai-copilots/BOOTSTRAP.md"
   - "**/Makefile"
   - "**/Taskfile.yml"

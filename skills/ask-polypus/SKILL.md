@@ -15,7 +15,7 @@ description: >-
 
 **Moral:** When the human wants a second brain through Polypus, discover the gateway base URL (`POLYPUS_BASE_URL`, then operator config when env is unset), probe health at that origin, then call the OpenAI chat API. Do not assume loopback without checking env first. Do not invent a cloud URL or edit the Polypus repo for a consult.
 
-Upstream product: [behaviorengineering/polypus](https://github.com/behaviorengineering/polypus). Gateway operator skill lives in that repo (`ai-copilots/skills/polypus-operator/`), not here.
+Upstream product: [behaviorengineering/polypus](https://github.com/behaviorengineering/polypus). Gateway operator skill lives in that repo (`.agents/skills/polypus-operator/`), not here.
 
 ## When to load
 

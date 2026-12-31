@@ -17,7 +17,7 @@ Full runbook: [docs/PLUGIN.md](docs/PLUGIN.md).
 
 Do **not** keep pack-named `.cursor/skills|rules|agents` symlinks **and** the plugin (duplicate skills and always-on rules). Use `scripts/unlink-pack-cursor-components.sh` after plugin install.
 
-Host **ai-copilots** and Go-module BOOTSTRAP links under `.cursor/skills/` stay as they are.
+Host **`.agents/skills`** and Go-module BOOTSTRAP links under `.cursor/skills/` stay as they are.
 
 ## Legacy submodule (Lefthook / CI / non-Cursor IDEs)
 
@@ -45,8 +45,8 @@ Allow-lists: `scripts/pack-cursor-allowlists.sh`.
 |------|---------|
 | `skills/edit-cursor-packs/` | Branch/commit shared pack edits (not the consumer repo) |
 | `skills/agent-smith/` | Author/review Cursor skills and rules (Agent Smith standards) |
-| `skills/author-ai-copilots/` | Library-owned `ai-copilots/` harness + multi-IDE BOOTSTRAP (incl. Go module Dir resolve) |
-| `skills/ai-readiness/` | Audit/scaffold required `AGENTS.md` + `ai-copilots/` baseline for every repo |
+| `skills/author-ai-copilots/` | Library-owned `.agents/` harness + multi-IDE BOOTSTRAP (incl. Go module Dir resolve) |
+| `skills/ai-readiness/` | Audit/scaffold required `AGENTS.md` + `.agents/` baseline for every repo |
 | `skills/intent-first/`, `skills/consultant/`, `skills/ai-readiness-persona/` | Gated chat kernels (plugin); `personas/*.persona.md` stubs for legacy symlinks |
 | `skills/metaphor-stock/` | Pick one metaphor after naming the two things; reject room/door stock |
 | `skills/product-persona/` | Hypothesis persona: goal, context, behavior, trigger, success, anti-persona |
@@ -66,7 +66,7 @@ Allow-lists: `scripts/pack-cursor-allowlists.sh`.
 | `rules/plan-scaffold.mdc` | Always-on loader for plan-scaffold (sketch is not a finished plan) |
 | `agents/plan-auditor.md` | Scores executor fields, slots S1-S16, sketch coherence; may patch plan markdown only |
 | `lefthook/` | Shared Lefthook config (default-branch refuse, go format, pre-push packs pin when legacy-linked) |
-| `AGENTS.md` + `ai-copilots/` | Operator harness when this repo is the workspace root |
+| `AGENTS.md` + `.agents/` | Operator harness when this repo is the workspace root |
 | `rules/*.mdc` | Short Cursor rules (always-on kernel + loaders) |
 
 References (`reference.md`, `methodology.md`, …) live **inside** each skill folder.
@@ -77,11 +77,11 @@ Keep as real files under `.cursor/skills/` / `.cursor/rules/`:
 
 - **Product overlays** prefixed for the consumer
 - Thin always-rules for architecture / secrets / product skill names
-- Host `ai-copilots` operator symlinks and Go-module wired skills (see `author-ai-copilots`)
+- Host `.agents/skills` operator skills and Go-module wired skills (see `author-ai-copilots`)
 
 The link script **skips** existing real directories — overlays are safe next to pack symlinks.
 
-Agents: load `install-repo-hooks` before the first commit (Lefthook + host `ai-copilots` BOOTSTRAP wire).
+Agents: load `install-repo-hooks` before the first commit (Lefthook + dependency skill links from the host's BOOTSTRAP).
 
 ### Legacy consumer wiring (full symlink discovery)
 
@@ -114,7 +114,7 @@ task hooks-install   # workspace umbrella; else go tool task or make per install
 
 ### Operating cursor-packs as the workspace
 
-Read [AGENTS.md](AGENTS.md), [ai-copilots/BOOTSTRAP.md](ai-copilots/BOOTSTRAP.md), [docs/PLUGIN.md](docs/PLUGIN.md), then `make hooks-install` after `ensure-lefthook-consumer.sh`.
+Read [AGENTS.md](AGENTS.md), [.agents/BOOTSTRAP.md](.agents/BOOTSTRAP.md), [docs/PLUGIN.md](docs/PLUGIN.md), then `make hooks-install` after `ensure-lefthook-consumer.sh`.
 
 ## Versioning
 
@@ -134,11 +134,11 @@ git commit -m "Bump cursor-packs submodule for Lefthook/CI"
 
 ## perplexity-browser
 
-Research + MCP ops skills live in `github.com/behaviorengineering/perplexity-browser` (`ai-copilots/`). Host overlays stay under `.cursor/perplexity/`.
+Research + MCP ops skills live in `github.com/behaviorengineering/perplexity-browser` (`.agents/`). Host overlays stay under `.cursor/perplexity/`.
 
 ## strop consumers
 
-Runtime and operator skills live in `github.com/behaviorengineering/strop` (`ai-copilots/skills/`). Wire host softlinks with that module's `ai-copilots/BOOTSTRAP.md`. This pack keeps `strop.mdc` as a thin loader and the cross-product `dspy-*` skills.
+Runtime and operator skills live in `github.com/behaviorengineering/strop` (`.agents/skills/`). Wire host softlinks with that module's `.agents/BOOTSTRAP.md`. This pack keeps `strop.mdc` as a thin loader and the cross-product `dspy-*` skills.
 
 Load order for a new pipeline job:
 

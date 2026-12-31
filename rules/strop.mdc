@@ -5,7 +5,7 @@ alwaysApply: false
 
 # Shared strop rules (cursor-packs)
 
-strop operator skills ship in the **strop** module (`ai-copilots/skills/`). Hosts symlink them into `.cursor/skills/` via that module's `ai-copilots/BOOTSTRAP.md`. This rule only points at the host softlinks.
+strop operator skills ship in the **strop** module (`.agents/skills/`). Hosts symlink them into `.cursor/skills/` via that module's `.agents/BOOTSTRAP.md`. This rule only points at the host softlinks.
 
 When bootstrapping strop, choosing composition/refinement APIs, or debugging loop exits:
 
@@ -32,4 +32,4 @@ Module wiring and prompts: see rule `dspy`.
 
 If a host `strop-*` skill is missing, resolve the module and wire:
 
-`go list -m -f '{{.Dir}}' github.com/behaviorengineering/strop` then run that tree's `ai-copilots/BOOTSTRAP.md`.
+`go list -m -f '{{.Dir}}' github.com/behaviorengineering/strop` then run that tree's `.agents/BOOTSTRAP.md`.

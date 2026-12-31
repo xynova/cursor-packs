@@ -160,7 +160,7 @@ internal/cli/cli.go    # switch args[0] { case "serve": ... }
 
 **CONSTRAINT 7 — Agent-ready default view.** Bare invoke (no args) MUST print a structured agent operating guide to stdout and exit 0.
 
-- MUST: include tool name, version, one-line purpose, role/boundaries, agent operating guide (paths to `AGENTS.md` and `ai-copilots/`), commands grouped by risk/lifecycle (inspect, plan/dry-run, execute/mutate), and automation rules (`--dry-run`, `--yes`, headless flags)
+- MUST: include tool name, version, one-line purpose, role/boundaries, agent operating guide (paths to `AGENTS.md` and `.agents/`), commands grouped by risk/lifecycle (inspect, plan/dry-run, execute/mutate), and automation rules (`--dry-run`, `--yes`, headless flags)
 - MUST: format the guide for humans and agents (constraint 9): short section headings, blank lines between sections, indented doc paths and command lists, and a closing pointer to `help` for the full flag catalog
 - MUST: keep detailed human flag syntax under `help` / `-h` / `--help` and per-command `--help`
 - MUST NOT: print only a one-line `usage: tool <cmd>` fragment on bare invoke
@@ -170,10 +170,10 @@ internal/cli/cli.go    # switch args[0] { case "serve": ... }
 
 **CONSTRAINT 8 — In-module agent harness.** Every shipped CLI module or repository that owns a binary MUST include operator docs for coding agents.
 
-- MUST: ship root `AGENTS.md` pointing into `ai-copilots/README.md` and `ai-copilots/skills/<name>-operator/SKILL.md`
-- MUST: ship `ai-copilots/BOOTSTRAP.md` for host IDE symlink discovery when consumers wire skills
+- MUST: ship root `AGENTS.md` pointing into `.agents/README.md` and `.agents/skills/<name>-operator/SKILL.md`
+- MUST: ship `.agents/BOOTSTRAP.md` so projects that depend on the module can link the skills
 - MUST: state-mutating flows SHOULD support `--dry-run` and non-interactive confirmation (`--yes` or equivalent) so subagents do not hang on TTY prompts
-- Enforcement: `test -f AGENTS.md && test -f ai-copilots/skills/*/SKILL.md` at module root
+- Enforcement: `test -f AGENTS.md && test -f .agents/skills/*/SKILL.md` at module root
 - Violation: STOP, add harness before claiming CLI work is done (see `author-ai-copilots`)
 
 **CONSTRAINT 9 — Human-readable stdout.** Long-form operator text on stdout (agent operating guide, root help catalog, usage blocks, inspect reports) MUST render as multiple lines in the terminal.
@@ -192,7 +192,7 @@ GitLab self-hosted runner setup.
 
 Documentation for agents
   AGENTS.md
-  ai-copilots/README.md
+  .agents/README.md
 
 Read-only
   doctor, version, help
@@ -257,7 +257,7 @@ service: name=gitlab-runner kind=brew_services state=started logon=hector config
       Method: Run `<bin>` with no args; confirm no Listen and no socket/port bind
       Pass: Agent operating guide printed (constraint 7); exit 0; or legacy usage + non-zero until migrated
       Fail: Service starts or only a one-line syntax error → STOP, require agent guide + start command
-- [ ] **Agent harness:** Module ships `AGENTS.md` and `ai-copilots/` operator skill
+- [ ] **Agent harness:** Module ships `AGENTS.md` and `.agents/` operator skill
       Method: List files at module root
       Pass: Links resolve; operator skill documents safe command order
       Fail: Missing harness → STOP, add before merge

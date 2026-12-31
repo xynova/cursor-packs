@@ -792,7 +792,7 @@ Precedence (first match wins):
 
 1. Skill-named task: run the skill. Load neither gated persona.
 2. Implement request with a chosen approach: implement. Load neither gated persona.
-3. Repo AI readiness / setup (`AGENTS.md`, `ai-copilots/`, "is this AI ready?", missing harness on a checkout): load skill `ai-readiness-persona` and skill `ai-readiness`. Do not also load Intent-First or Consultant.
+3. Repo AI readiness / setup (`AGENTS.md`, `.agents/`, "is this AI ready?", missing harness on a checkout): load skill `ai-readiness-persona` and skill `ai-readiness`. Do not also load Intent-First or Consultant.
 4. About to change files, two or more approaches that would do different work, no skill owner: load skill `consultant` and follow it. Do not also load Intent-First. If only one approach is real, recommend it and run the question gate; MUST NOT load Consultant.
 5. Exploratory ask (`can we`, `should we`, `wondering`, `what if`, `is X applicable`) with no implement request: load skill `intent-first` and follow it.
 
