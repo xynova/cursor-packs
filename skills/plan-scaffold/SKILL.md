@@ -13,7 +13,7 @@ description: >-
 
 ## When to load
 
-Rule `plan-scaffold` decides LOAD, CONTINUE, or SKIP. On LOAD, start at Pass 1 Sketch. On CONTINUE (for example "make this technically comprehensive" on the current plan artifact), start at Pass 2 scaffold slots on that same artifact. On SKIP, do not use this skill.
+Rule `plan-scaffold` decides LOAD, CONTINUE, or SKIP. On LOAD, start at Pass 1 Sketch. On CONTINUE (for example "make this technically comprehensive" on the current plan artifact), start at Pass 2 scaffold slots on that same artifact. On SKIP, do not use this skill, except to run [Plan-conformance check](#plan-conformance-check) after implementing an existing plan.
 
 ## Load gate (working memory)
 
@@ -171,6 +171,41 @@ PROHIBITED: First `CreatePlan` is sketch-only; user must ask again.
 - Enforcement: No `.go`, `.ts`, or similar product edits until auditor Verdict is PASS or only WARN with `accept:` residuals.
 - Violation: STOP. Run plan-auditor and patch plan markdown only.
 
+## Plan-conformance check
+
+Run after the implementation is finished, before saying the work or the plan is done.
+
+**CONSTRAINT:** MUST compare the finished work with every technical decision in the plan: the approach in Sketch, each FILL slot, each S14 stage, the tests the plan names, and each alternative the plan rejects. Complete this gate for each decision:
+
+```text
+Candidate: [quote the plan line]
+Found in the work: YES: [quote the diff, test, or file] / NO
+Decision: MATCH | DEVIATION
+```
+
+- For a rejected alternative, MATCH means it is absent: quote the search that found nothing.
+- MUST match on files, functions, and behavior. MUST NOT report a deviation only because a line number moved.
+- MUST report every deviation to the user. Repair the work, or ask the user before changing the plan to fit the work.
+- MUST NOT treat passing CI or a scanner result as this check. They MAY run as a separate step.
+- Enforcement: every decision in the plan has a MATCH or DEVIATION with a quote.
+- Violation: STOP. Do not mark the plan done. Finish the gate and report each deviation.
+
+CORRECT:
+
+```text
+Plan: "http only for 127.0.0.1; tests assert both branches; no lint suppressions"
+→ read the helper and its tests: both branches match
+→ search the diff for suppressions: none
+→ MATCH on all three, then CI runs as a separate step
+```
+
+PROHIBITED:
+
+```text
+CI is green, so the plan is done
+→ nobody checked that the helper kept the plan's 127.0.0.1 branch
+```
+
 ## Pointers
 
 - Encyclopedia and glue checklists: `skills/plan-scaffold/PLAN-SCAFFOLD.md` (slot map and executor contract).
@@ -194,3 +229,8 @@ PROHIBITED: First `CreatePlan` is sketch-only; user must ask again.
       Method: Verdict or scorecard before product code
       Pass: FAIL repaired or `Needs from human` resolved
       Fail: STOP, run plan-auditor
+
+- [ ] **Conformance:** After implementation, the work matches the plan
+      Method: Run the Plan-conformance check gate for each plan decision
+      Pass: Every decision is MATCH, or each deviation was reported and repaired or accepted by the user
+      Fail: STOP, do not mark the plan done
