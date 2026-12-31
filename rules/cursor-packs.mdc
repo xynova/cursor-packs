@@ -34,14 +34,14 @@ Ask yourself:
 
 1. Would **every** cursor-packs consumer need this even if they never depend on one named library or host product?
 2. Is this operator knowledge for **one** Go module or CLI (task ids, domain vocabulary, digest stages, library-specific diagrams)?
-3. Is this one host's brand, private layout, case workflow, or product-only rule?
+3. Is this one host's brand, private layout, case workflow, or product-only rule? This includes facts about one organization or repository, such as scanner project keys, CI job settings, or which organization uses which scanner.
 
 Pass (MAY add to the pack) only when: **yes** to (1), and **no** to (2) and (3).
 
 Fail (MUST NOT add to the pack):
 
 - (2) is yes → put it in that module's `.agents/`, then **link** (or copy only as approved fallback) into the host `.cursor/` via that library's BOOTSTRAP. MUST NOT paste it into cursor-packs. Library staged-review manifests (`.agents/review-hooks.yaml`) stay in the library; **review-code-staged** discovers them via host symlinks only.
-- (3) is yes → put it in the **host** overlay (real file under the consumer `.cursor/`).
+- (3) is yes → put it in the **host** overlay (real file under the consumer `.cursor/`), or in that repository's own `AGENTS.md` when it is a fact about the repository.
 - (1) is no → same as (2) or (3); do not "share" it through the pack.
 
 Enforcement: Write the three answers in the PR/commit body (or chat) before the first new pack path; re-read `author-ai-copilots` when (2) is in doubt.

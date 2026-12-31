@@ -33,11 +33,11 @@ Ask yourself:
 
 1. Would **every** cursor-packs consumer need this even if they never depend on one named library or host product?
 2. Is this operator knowledge for **one** Go module or CLI?
-3. Is this one host's brand, private layout, or product-only workflow?
+3. Is this one host's brand, private layout, or product-only workflow, or a fact about one organization or repository (scanner project keys, CI job settings)?
 
 - Pass → only when (1) is yes and (2)/(3) are no.
 - If (2) is yes → library `.agents/` + host link (see `author-ai-copilots`). MUST NOT add it to the pack.
-- If (3) is yes → consumer overlay under that host's `.cursor/`.
+- If (3) is yes → consumer overlay under that host's `.cursor/`, or that repository's own `AGENTS.md` for a fact about the repository.
 - Enforcement: Answer the three questions in chat or the PR body before the first new pack path.
 - Violation: STOP, move the content to the library's `.agents/` or the host; do not merge pack spill.
 

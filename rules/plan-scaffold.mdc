@@ -3,8 +3,9 @@ description: >-
   Loads skill plan-scaffold before an implementation plan is marked done,
   including Plan mode and CreatePlan. A sketch is not a finished plan.
   "Make this technically comprehensive" continues the current plan at the
-  scaffold pass. Triggers: create a plan, implementation plan, Plan mode,
-  CreatePlan, technically comprehensive.
+  scaffold pass. After building from a plan, checks the finished work against
+  it. Triggers: create a plan, implementation plan, Plan mode,
+  CreatePlan, technically comprehensive, implement the plan, plan done.
 alwaysApply: true
 ---
 
@@ -24,3 +25,8 @@ Skill `plan-scaffold` owns the decision-visual gate (figures in the plan artifac
 
 Enforcement: quote the user sentence in the load gate; Decision is LOAD, CONTINUE, or SKIP.
 Violation: STOP. If a sketch was presented as the finished plan, continue at scaffold slots on that same artifact.
+
+**CONSTRAINT:** When the work implemented an existing plan, MUST Read section `Plan-conformance check` of skill `plan-scaffold` and run it before saying the work or the plan is done. The SKIP decision above does not skip this check.
+
+- Enforcement: the reply that says the work is done follows a completed conformance gate for that plan.
+- Violation: STOP. Run the check, then report.
