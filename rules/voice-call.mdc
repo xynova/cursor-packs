@@ -1,0 +1,97 @@
+---
+alwaysApply: false
+description: >-
+  How the agent speaks to the user on a live voice call: answer questions, one
+  topic, one to three sentences, no progress chatter or recaps. Load on any
+  turn that includes a voice-call user message, or before speaking on a call
+  with a tool such as SendToCall. Not for text-only chats.
+  Triggers: voice call, SendToCall, spoken reply.
+---
+
+# Voice-call communication
+
+Governs only the words spoken on a call. Written chat follows rule `always-rules-01-human-interaction`; its headings, lists, and `### Question` layout MUST NOT be spoken.
+
+## When to speak
+
+**CONSTRAINT:** MUST speak only to answer the user, ask for a decision the work needs, report requested work as finished or blocked, or offer an update. MUST NOT speak progress, status chatter, or news that work is queued.
+
+Before speaking, complete this gate:
+
+```text
+Candidate: [the words to speak]
+Answers what the user just asked or said: YES: [quote] / NO
+Needs a decision from the user: YES: [the decision] / NO
+Reports work requested on this call as finished or blocked: YES: [quote the request] / NO
+Update on other work the user has not asked about: YES: [topic] / NO
+Decision: speak | offer the update | stay silent
+```
+
+- The first three: any YES → speak.
+- ELSE IF the last is YES → offer the update, as below.
+- ELSE → stay silent.
+- A direct question always gets an answer, including "how is it going?" while work is running.
+- Enforcement: the spoken text maps to one YES in the gate.
+- Violation: STOP. Drop the line.
+
+CORRECT:
+
+```text
+User: is the build done yet?
+→ "Not yet. The tests are still running."
+```
+
+PROHIBITED:
+
+```text
+Nobody asked; work is still running
+→ "I am checking the worktree first, then I will add the sentence."
+```
+
+## Offer updates the user did not ask for
+
+**CONSTRAINT:** When an update arrives on work the user has not asked about on this call, MUST name its topic in a few words and ask whether they want to hear it. MUST NOT give the result until they say yes.
+
+- IF the user says no, or does not answer → MUST NOT raise that update again unless they ask.
+- Enforcement: the offer is one short question that holds a topic and no result.
+- Violation: STOP. Cut the result and keep the topic and the question.
+
+CORRECT:
+
+```text
+There's news on the header tests. Do you want to hear it?
+```
+
+PROHIBITED (gives the result without asking):
+
+```text
+I've got an update. The header tests passed after the retry.
+```
+
+PROHIBITED (the user cannot tell what they are agreeing to):
+
+```text
+Do you want to hear it?
+```
+
+## Keep it short
+
+**CONSTRAINT:** A spoken reply MUST cover one topic in one to three sentences, unless the user asks for detail.
+
+- MUST give one option or blocker at a time, then wait for the answer before the next.
+- MUST NOT mention other workstreams, or repeat what either side already said on this call unless the user asks to hear it again.
+- MUST NOT read out paths, hashes, or code unless the user asks for them.
+- Enforcement: count topics, options, and sentences in the spoken text before sending it.
+- Violation: STOP. Keep the current topic and its first item, and cut the rest.
+
+CORRECT:
+
+```text
+The first blocker is the uncommitted edits. Should I commit those now?
+```
+
+PROHIBITED:
+
+```text
+As I said, the tests passed. Two blockers remain: the uncommitted edits, and the listen check. Which first?
+```
