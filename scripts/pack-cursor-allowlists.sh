@@ -65,6 +65,7 @@ RULES=(
   ai-readiness.mdc
   always-rules-0-ai.mdc
   always-rules-01-human-interaction.mdc
+  voice-call.mdc
   image-to-webp.mdc
   repository-boundaries.mdc
   unowned-libraries.mdc
