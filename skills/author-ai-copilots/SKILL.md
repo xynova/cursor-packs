@@ -37,7 +37,8 @@ When the baseline is missing, load [ai-readiness](../ai-readiness/SKILL.md) firs
 - MAY include: `.agents/review-hooks.yaml` for staged review discovery (see [reference.md](reference.md) § review-hooks)
 - MAY include: `.agents/agents/<name>.md` (subagent manifests), skill shards next to `SKILL.md`
 - MUST ship inside the published Go module (not gitignored) so `go get` / module cache / vendor receive the tree
-- MUST commit one relative link per skill, `.claude/skills/<name>` → `../../.agents/skills/<name>`, and a `CLAUDE.md` holding `@AGENTS.md`
+- MUST commit one relative link per skill, `.claude/skills/<name>` → `../../.agents/skills/<name>`
+- MUST NOT add a `CLAUDE.md`. Claude Code reads `AGENTS.md` by itself from version 2.1.277, and skips it while a `CLAUDE.md` is there
 - MUST NOT use a top-level `skills/` alone, or the older `ai-copilots/` folder, as the canonical path; move it to `.agents/`
 
 Enforcement: tree exists at module root; `go list -m -f '{{.Dir}}' <module>` contains `.agents/skills/`
@@ -47,7 +48,6 @@ CORRECT:
 ```text
 <module-root>/
   AGENTS.md
-  CLAUDE.md                  # holds @AGENTS.md
   .agents/
     README.md
     BOOTSTRAP.md
@@ -200,7 +200,7 @@ Cross-product shared skills (for example generic Go quality) MAY stay in cursor-
 3. Create or migrate `.agents/` using [reference.md](reference.md) layout.
 4. Write `AGENTS.md` entry + skill bodies (agent-smith).
 5. Add `BOOTSTRAP.md` from the portable template (fill module path and skill names).
-6. Commit the `.claude/skills` links and `CLAUDE.md`. Link a dependency's skills into a host when the user asks.
+6. Commit the `.claude/skills` links. Link a dependency's skills into a host when the user asks.
 7. Verify: `ls -la` links resolve; `go list -m` Dir contains `.agents/`;
    ai-readiness checklist passes.
 
@@ -210,7 +210,7 @@ Cross-product shared skills (for example generic Go quality) MAY stay in cursor-
 
 - [ ] **Layout:** `.agents/README.md`, `BOOTSTRAP.md`, and at least one `skills/*/SKILL.md` exist
 - [ ] **AGENTS.md:** points into `.agents/` only for skill load order
-- [ ] **Claude Code:** every `.agents/skills/<name>` has a link in `.claude/skills/` that resolves, and `CLAUDE.md` holds `@AGENTS.md`
+- [ ] **Claude Code:** every `.agents/skills/<name>` has a link in `.claude/skills/` that resolves, and there is no `CLAUDE.md`
 - [ ] **Resolve:** documented `go list -m` recipe uses the real module path
 - [ ] **No spill:** pack template and library harness have no single-host private paths
 - [ ] **Agent-smith:** skill bodies pass Agent Smith skill checklist when newly authored

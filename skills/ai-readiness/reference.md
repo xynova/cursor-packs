@@ -17,7 +17,7 @@ Run from the repository git root.
 | 6 | At least one skill | `ls .agents/skills/*/SKILL.md` | One or more files | None |
 | 7 | No committed secrets | Scan harness for tokens, passwords, DB URLs | Clean | Secret found |
 | 8 | Linking documented | BOOTSTRAP says how a host project links the skills | Present | Missing |
-| 9 | Claude Code finds them | `test -f .claude/skills/<name>/SKILL.md` for each skill; `CLAUDE.md` holds `@AGENTS.md` | All resolve | Link or file missing |
+| 9 | Claude Code finds them | `test -f .claude/skills/<name>/SKILL.md` for each skill; `test ! -e CLAUDE.md` | All resolve, and no `CLAUDE.md` | Link missing, or a `CLAUDE.md` that hides `AGENTS.md` |
 
 Optional (report, do not block baseline claim if files pass):
 
@@ -32,7 +32,7 @@ Optional (report, do not block baseline claim if files pass):
 2. Copy stubs from `author-ai-copilots` reference (`AGENTS.md`, README, BOOTSTRAP, skill).
 3. Fill module path, operator skill name, and load order.
 4. Author skill body with agent-smith (MUST/NEVER, enforcement, examples).
-5. Link each skill into `.claude/skills/` and add `CLAUDE.md` with `@AGENTS.md`.
+5. Link each skill into `.claude/skills/`. Do not add a `CLAUDE.md`.
 6. Re-run checklist items 2–9.
 
 ## Default recommendation

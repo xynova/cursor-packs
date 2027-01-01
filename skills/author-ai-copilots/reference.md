@@ -11,7 +11,6 @@ Replace `<module-path>`, `<LibName>`, and `<skill-name>` for the library.
 ```text
 <module-root>/
   AGENTS.md
-  CLAUDE.md                 # holds @AGENTS.md
   .claude/skills/<skill-name> -> ../../.agents/skills/<skill-name>
   .agents/
     README.md
