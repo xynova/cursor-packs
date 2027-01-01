@@ -61,7 +61,7 @@ true at its git root:
 4. At least one `.agents/skills/*/SKILL.md` exists
 5. Harness files contain no committed secrets
 6. BOOTSTRAP documents how a host project links the skills
-7. Each skill has a link in `.claude/skills/`, and `CLAUDE.md` holds `@AGENTS.md`
+7. Each skill has a link in `.claude/skills/`, and there is no `CLAUDE.md`, because Claude Code reads `AGENTS.md` by itself
 
 An older `ai-copilots/` folder fails items 2 to 4 until it is moved to `.agents/`.
 
