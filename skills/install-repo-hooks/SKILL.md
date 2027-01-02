@@ -98,7 +98,7 @@ Standalone mode MUST NOT require a packs submodule; skip this step when `lefthoo
 
 ## Worktree convention (summary)
 
-- Path: `tmp/<slug>` in the primary clone, with `/tmp/` in `.gitignore` (not beside the repo). A repo's own worktree command wins. Full rule: `always-rules-0-ai`
+- Path: `tmp/<slug>` in the primary clone, with `tmp/` in `.gitignore` (not beside the repo). A repo's own worktree command wins. Full rule: `always-rules-0-ai`
 - Parent: sync submodules first
 - New tree: submodules, hooks-install via `task`, `go tool task`, or `make` per surface, then BOOTSTRAP wire
 

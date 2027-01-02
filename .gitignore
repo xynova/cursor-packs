@@ -5,4 +5,4 @@ lefthook-local.yml
 *~
 
 # Worktrees and scratch
-/tmp/
+tmp/
