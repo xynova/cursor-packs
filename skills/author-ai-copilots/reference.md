@@ -11,7 +11,6 @@ Replace `<module-path>`, `<LibName>`, and `<skill-name>` for the library.
 ```text
 <module-root>/
   AGENTS.md
-  .claude/skills/<skill-name> -> ../../.agents/skills/<skill-name>
   .agents/
     README.md
     BOOTSTRAP.md
@@ -41,7 +40,8 @@ This module is a library and/or CLI. Humans read [README.md](README.md).
 ## Where agents find the skills
 
 The skills live in `.agents/skills/`, which Cursor and Codex read.
-`.claude/skills/` holds one link per skill for Claude Code.
+Claude Code finds them through links in `.claude/skills/` that each
+computer makes for itself. Git doesn't track those links.
 
 A project that depends on this module links them with
 [.agents/BOOTSTRAP.md](.agents/BOOTSTRAP.md). Find the module there with
@@ -73,7 +73,7 @@ Copy into `.agents/BOOTSTRAP.md`. Fill placeholders. Keep product-neutral.
 ````markdown
 # Link the <LibName> skills into another project
 
-For an AI agent working in a project that uses <LibName>. Inside the <LibName> repository there is nothing to do: Cursor and Codex read `.agents/skills`, and the links for Claude Code are committed.
+For an AI agent working in a project that uses <LibName>. Inside the <LibName> repository there is nothing to do: Cursor and Codex read `.agents/skills`, and each computer makes its own links for Claude Code in `.claude/skills`, named `octo_<skill>`, and git doesn't track them.
 
 MUST NOT copy a skill unless links do not work on this computer and the user approves the copy.
 
@@ -188,7 +188,7 @@ after wire is often normal, not pin drift.
 | Source | Example path | Git |
 |--------|----------------|-----|
 | Pack shared skills | `.cursor/skills/golang-quality` → `.cursor/packs/shared/...` | Symlink from `link-into-project.sh`; **pack pin** is `.cursor/packs/shared` gitlink only |
-| Host operator skill | `.agents/skills/<host-operator>/`, linked from `.claude/skills/<host-operator>` | **Commit** both. Cursor reads `.agents/skills`, so a new skill needs no `.cursor/skills` link |
+| Host operator skill | `.agents/skills/<host-operator>/` | **Commit** it. Each computer makes its own Claude Code link, `.claude/skills/octo_<host-operator>`, and git doesn't track it. Cursor reads `.agents/skills`, so a new skill needs no `.cursor/skills` link |
 | Go dependency skills | `.cursor/skills/export-env-operator`, `operatorconfig-lib`, … | **Do not commit**; `ln -snf "$(go list -m -f '{{.Dir}}' <module>)/.agents/skills/..."` in BOOTSTRAP / `make wire-cursor-skills`; **gitignore** those link names so `git status` stays clean |
 
 **CONSTRAINT:** When auditing pins or `git status`, MUST NOT treat gitignored
