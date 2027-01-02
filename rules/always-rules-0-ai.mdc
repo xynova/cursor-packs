@@ -91,7 +91,7 @@ Decision: stay | git worktree add tmp/<slug>
 - Path: `tmp/<slug>` in the primary clone. MUST NOT add a worktree beside the repo (`../<repo>--<slug>`) or inside another worktree
 - IF the repo's own instructions name a worktree command, or the user chose another place → use that instead
 - MUST NOT move or remove an existing worktree unless the user asks
-- `.gitignore` MUST cover `/tmp/`: IF `git check-ignore -v tmp/x` names no `.gitignore` → add `/tmp/` to `.gitignore` on the new branch, and to `$(git rev-parse --git-path info/exclude)` so the primary clone stays clean until that merges
+- `.gitignore` MUST cover `tmp/`: IF `git check-ignore -v tmp/x` names no `.gitignore` → add `tmp/` (no leading slash, so it covers any depth) to `.gitignore` on the new branch, and to `$(git rev-parse --git-path info/exclude)` so the primary clone stays clean until that merges. IF the repository already tracks files in a deeper `tmp` folder → use `/tmp/`, which covers only the top one.
 - New tree: after parent submodule sync (`sync-submodules-after-merge`), from the primary clone root, `git worktree add tmp/<slug> -b feat/<slug> origin/<default>`
 - Then in the new tree: submodule update recursive, hooks-install, BOOTSTRAP wire
 
