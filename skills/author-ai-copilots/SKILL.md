@@ -10,7 +10,7 @@ description: >-
 
 # Author a library's agent skills
 
-**Moral:** Libraries that expect AI to operate them ship an in-module `.agents/` tree. Cursor and Codex read `.agents/skills` on their own; Claude Code reads one link per skill in `.claude/skills`. Hosts link a dependency's skills via BOOTSTRAP; they do not copy skill bodies. Go imports never expose markdown, so dependency consumers resolve the module Dir then symlink.
+**Moral:** Libraries that expect AI to operate them ship an in-module `.agents/` tree. Cursor and Codex read `.agents/skills` on their own; Claude Code reads one link per skill in `.claude/skills`, which each computer makes for itself. Hosts link a dependency's skills via BOOTSTRAP; they do not copy skill bodies. Go imports never expose markdown, so dependency consumers resolve the module Dir then symlink.
 
 **Templates:** [reference.md](reference.md) (layout, `AGENTS.md` stub, portable `BOOTSTRAP.md`).
 
@@ -37,7 +37,8 @@ When the baseline is missing, load [ai-readiness](../ai-readiness/SKILL.md) firs
 - MAY include: `.agents/review-hooks.yaml` for staged review discovery (see [reference.md](reference.md) § review-hooks)
 - MAY include: `.agents/agents/<name>.md` (subagent manifests), skill shards next to `SKILL.md`
 - MUST ship inside the published Go module (not gitignored) so `go get` / module cache / vendor receive the tree
-- MUST commit one relative link per skill, `.claude/skills/<name>` → `../../.agents/skills/<name>`
+- MUST NOT commit links in `.claude/skills`. Each computer makes its own, named `octo_<name>` → `../../.agents/skills/<name>`, and keeps them out of git through `.git/info/exclude`
+- MUST leave any other file someone committed under `.claude/` as it is, and MUST NOT add `.claude/` to `.gitignore`
 - MUST NOT add a `CLAUDE.md`. Claude Code reads `AGENTS.md` by itself from version 2.1.277, and skips it while a `CLAUDE.md` is there
 - MUST NOT use a top-level `skills/` alone, or the older `ai-copilots/` folder, as the canonical path; move it to `.agents/`
 
@@ -54,7 +55,6 @@ CORRECT:
     agents/optional-operator.md
     skills/
       my-lib-operator/SKILL.md
-  .claude/skills/my-lib-operator -> ../../.agents/skills/my-lib-operator
 ```
 
 PROHIBITED:
@@ -72,7 +72,7 @@ PROHIBITED:
 - MUST list load order (index → operator / journey skills)
 - MUST stay portable (no host brand, no private host layout paths)
 - MUST NOT embed full skill bodies; link to `.agents/skills/.../SKILL.md`
-- MUST include a **Where agents find the skills** section: Cursor and Codex read `.agents/skills`, Claude Code reads the committed links in `.claude/skills`, and a project that depends on this module follows `.agents/BOOTSTRAP.md`.
+- MUST include a **Where agents find the skills** section: Cursor and Codex read `.agents/skills`, Claude Code reads links in `.claude/skills` that each computer makes for itself, and a project that depends on this module follows `.agents/BOOTSTRAP.md`.
 - MUST keep two moments distinct:
   - **Operate:** read skills under `.agents/skills/` by path, even when a link is missing.
   - **Link:** run `.agents/BOOTSTRAP.md` in a host project when the dependency's skills are not in its `.agents/skills/` or `.claude/skills/`.
@@ -86,7 +86,7 @@ CORRECT:
 ```markdown
 ## Where agents find the skills
 
-The skills live in `.agents/skills/`, which Cursor and Codex read. `.claude/skills/` holds one link per skill for Claude Code.
+The skills live in `.agents/skills/`, which Cursor and Codex read. Claude Code finds them through links in `.claude/skills/` that each computer makes for itself. Git doesn't track those links.
 A project that depends on this module links them with `.agents/BOOTSTRAP.md`.
 ```
 
@@ -151,7 +151,7 @@ Violation: STOP, fix module require/`replace`, re-resolve
 |-------|--------|------------|
 | Cursor | `.agents/skills/**/SKILL.md` | Nothing. Existing `.cursor/skills` links keep working |
 | Codex | `.agents/skills/**/SKILL.md` | Nothing |
-| Claude Code | `.claude/skills/<name>/SKILL.md` | One link per skill |
+| Claude Code | `.claude/skills/<name>/SKILL.md` | One link per skill, `octo_<name>`, made on each computer and never committed |
 | GitHub Copilot | `.github/skills/<name>/SKILL.md` | One link per skill, only when the project uses Copilot |
 
 Subagent manifests have no shared folder: link `.agents/agents/<name>.md` into `.cursor/agents/` or `.claude/agents/` when the library ships one.
@@ -200,7 +200,7 @@ Cross-product shared skills (for example generic Go quality) MAY stay in cursor-
 3. Create or migrate `.agents/` using [reference.md](reference.md) layout.
 4. Write `AGENTS.md` entry + skill bodies (agent-smith).
 5. Add `BOOTSTRAP.md` from the portable template (fill module path and skill names).
-6. Commit the `.claude/skills` links. Link a dependency's skills into a host when the user asks.
+6. Check that git tracks no link in `.claude/skills`. Link a dependency's skills into a host when the user asks.
 7. Verify: `ls -la` links resolve; `go list -m` Dir contains `.agents/`;
    ai-readiness checklist passes.
 
@@ -210,7 +210,7 @@ Cross-product shared skills (for example generic Go quality) MAY stay in cursor-
 
 - [ ] **Layout:** `.agents/README.md`, `BOOTSTRAP.md`, and at least one `skills/*/SKILL.md` exist
 - [ ] **AGENTS.md:** points into `.agents/` only for skill load order
-- [ ] **Claude Code:** every `.agents/skills/<name>` has a link in `.claude/skills/` that resolves, and there is no `CLAUDE.md`
+- [ ] **Claude Code:** `git ls-files -s .claude/skills` lists no link (mode `120000`), and there is no `CLAUDE.md`
 - [ ] **Resolve:** documented `go list -m` recipe uses the real module path
 - [ ] **No spill:** pack template and library harness have no single-host private paths
 - [ ] **Agent-smith:** skill bodies pass Agent Smith skill checklist when newly authored
